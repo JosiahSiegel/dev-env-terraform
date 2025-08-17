@@ -14,7 +14,7 @@ Based on extensive Context7 Go Optimization Guide research, implemented advanced
 2. **Parallel Execution**: Uses `GOMAXPROCS=8` for maximum CPU utilization
 3. **Memory Management**: Sets `GOMEMLIMIT=4GiB` and `GOGC=200` for optimal GC behavior
 4. **Module Pre-warming**: Pre-downloads modules to speed up builds
-5. **Phased Generation**: Splits generation into protocol buffers, go generate, and make phases
+5. **Phased Generation**: Splits generation into protocol buffers and go generate phases (no redundancy)
 6. **File Caching**: Caches generated files for instant restoration when sources unchanged
 
 #### Performance Improvements
