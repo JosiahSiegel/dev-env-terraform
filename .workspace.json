@@ -1,0 +1,33 @@
+{
+  "version": "1.0.0",
+  "workspace": {
+    "root": "/workspace",
+    "source": "/workspace/terraform",
+    "devcontainer": "/workspace/.devcontainer",
+    "cache": "/workspace/.tasks",
+    "artifacts": "/workspace/.artifacts",
+    "local": "/workspace/.local"
+  },
+  "repository": {
+    "origin": "https://github.com/JosiahSiegel/terraform.git",
+    "upstream": "https://github.com/hashicorp/terraform.git",
+    "branch": "main"
+  },
+  "tasks": {
+    "build": {
+      "command": "go build -o bin/terraform .",
+      "outputs": ["bin/terraform"],
+      "cache": true
+    },
+    "test": {
+      "command": "go test ./...",
+      "dependsOn": ["build"],
+      "cache": true
+    },
+    "dev": {
+      "command": "go build -o bin/terraform . && ./bin/terraform",
+      "persistent": true,
+      "cache": false
+    }
+  }
+}

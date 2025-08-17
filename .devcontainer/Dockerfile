@@ -210,5 +210,11 @@ RUN mkdir -p /workspace/.local \
     && mkdir -p /workspace/logs \
     && chown -R $USERNAME:$USERNAME /workspace
 
+# Configure Git safe directories for mounted repositories
+RUN git config --global --add safe.directory /workspace/terraform \
+    && git config --global --add safe.directory /workspace \
+    && git config --global --add safe.directory /workspace/dev-env-terraform \
+    && git config --global --add safe.directory '*'
+
 # Set working directory
 WORKDIR /workspace

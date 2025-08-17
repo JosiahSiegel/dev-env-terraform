@@ -51,6 +51,12 @@ else
     print_status "Git configuration already exists"
 fi
 
+# Add safe directories for mounted repositories
+git config --global --add safe.directory /workspace/terraform
+git config --global --add safe.directory /workspace
+git config --global --add safe.directory /workspace/dev-env-terraform
+print_status "Added safe directory exceptions for mounted repositories"
+
 # Set up remote for the fork if in terraform directory
 if [ -d "/workspace/terraform/.git" ]; then
     cd /workspace/terraform
