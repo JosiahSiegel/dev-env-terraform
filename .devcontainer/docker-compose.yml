@@ -8,15 +8,6 @@ services:
       context: .
       dockerfile: Dockerfile
       target: runtime
-      cache_from:
-        - terraform-dev:base-tools
-        - terraform-dev:go-tools
-        - terraform-dev:protobuf-tools
-        - terraform-dev:terraform-tools
-        - terraform-dev:cloud-tools
-        - terraform-dev:hashicorp-tools
-        - terraform-dev:testing-tools
-        - terraform-dev:runtime
       args:
         # Use Go 1.23 as per Terraform requirements
         GO_VERSION: 1.23.3

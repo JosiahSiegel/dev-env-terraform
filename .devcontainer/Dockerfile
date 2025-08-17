@@ -1,5 +1,7 @@
+# syntax=docker/dockerfile:1
 # Multi-stage optimized Dockerfile for Terraform Development
 # This uses multi-stage builds to cache dependencies and tools separately
+# BuildKit inline cache ensures all layers are cached automatically
 
 # Stage 1: Base tools and dependencies that rarely change
 FROM mcr.microsoft.com/devcontainers/go:1.23-bullseye AS base-tools

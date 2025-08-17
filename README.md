@@ -32,29 +32,17 @@ A comprehensive DevContainer setup for Terraform Core development, providing all
    git clone https://github.com/JosiahSiegel/terraform.git
    ```
 
-3. **Pre-build cache layers (recommended for faster builds):**
-   ```bash
-   # Windows
-   cd dev-env-terraform\.devcontainer
-   prebuild.bat
-   
-   # Linux/Mac
-   cd dev-env-terraform/.devcontainer
-   ./prebuild.sh
-   ```
-   This step is optional but highly recommended. It pre-builds all Docker layers (~10-15 minutes) so the DevContainer opens much faster.
-
-4. **Open in VS Code:**
+3. **Open in VS Code:**
    ```bash
    cd dev-env-terraform
    code .
    ```
 
-5. **Start the Dev Container:**
+4. **Start the Dev Container:**
    - Press `F1` and select "Dev Containers: Reopen in Container"
    - Or click the green button in the bottom-left corner and select "Reopen in Container"
 
-6. **Wait for initialization:**
+5. **Wait for initialization:**
    - The container will build (first time takes ~10-15 minutes)
    - Post-create scripts will set up the environment
    - Terraform will be built automatically if source is available

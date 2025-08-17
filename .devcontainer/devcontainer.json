@@ -3,8 +3,16 @@
   "dockerComposeFile": "docker-compose.yml",
   "service": "terraform-dev",
   "workspaceFolder": "/workspace",
+  "overrideCommand": false,
+  "runArgs": ["--init"],
   
   "features": {},
+  
+  "build": {
+    "args": {
+      "BUILDKIT_INLINE_CACHE": "1"
+    }
+  },
 
   "customizations": {
     "vscode": {
