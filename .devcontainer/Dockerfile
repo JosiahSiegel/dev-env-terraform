@@ -109,8 +109,7 @@ RUN wget -O- https://apt.releases.hashicorp.com/gpg | gpg --dearmor -o /usr/shar
 # Install terraform-equivalence-testing tool
 RUN go install github.com/hashicorp/terraform-equivalence-testing@latest
 
-# Install changie for changelog management
-RUN go install github.com/miniscruff/changie@latest
+# Changie removed - was causing build issues
 
 # Install additional testing tools
 RUN go install github.com/mfridman/tparse@latest \
