@@ -1,0 +1,52 @@
+# This gitignore is used inside the container at /workspace
+# It helps reduce the number of files VS Code tracks
+
+# Build artifacts
+.artifacts/
+.cache/
+.tasks/
+.local/
+
+# Logs
+logs/
+*.log
+
+# Test outputs
+*.test
+*.out
+coverage.*
+*.cover
+
+# Terraform state files (if any)
+*.tfstate
+*.tfstate.*
+.terraform/
+
+# Go build cache
+go-build/
+go-generate/
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+*.bak
+
+# Claude workspace files
+.claude/
+CLAUDE.md
+
+# MCP configuration
+.mcp.json
+.devcontainer/mcp-servers/
+
+# VS Code container settings
+.vscode-server/
+.vscode-server-insiders/
+
+# Docker-in-Docker
+.docker/
+
+# Any downloaded dependencies
+vendor/
+node_modules/

@@ -74,7 +74,31 @@
           "**/node_modules/*/**": true,
           "**/.terraform/**": true,
           "**/bin/**": true,
-          "**/vendor/**": true
+          "**/vendor/**": true,
+          "**/.artifacts/**": true,
+          "**/.cache/**": true,
+          "**/.tasks/**": true,
+          "**/logs/**": true,
+          "**/.local/**": true,
+          "**/.vscode-server/**": true,
+          "**/.vscode-server-insiders/**": true
+        },
+        "search.exclude": {
+          "**/.git": true,
+          "**/node_modules": true,
+          "**/.terraform": true,
+          "**/vendor": true,
+          "**/.artifacts": true,
+          "**/.cache": true,
+          "**/.tasks": true,
+          "**/logs": true
+        },
+        "files.exclude": {
+          "**/.git": false,
+          "**/.artifacts": true,
+          "**/.cache": true,
+          "**/.tasks": true,
+          "**/logs": true
         },
         "editor.rulers": [80, 120],
         "editor.formatOnSave": true,

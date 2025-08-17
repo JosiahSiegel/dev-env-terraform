@@ -44,6 +44,12 @@ for dir in /workspace/.local /workspace/.artifacts /workspace/.artifacts/bin /wo
     fi
 done
 
+# Copy workspace gitignore to reduce VS Code file tracking noise
+if [ -f "/workspace/.devcontainer/workspace.gitignore" ] && [ ! -f "/workspace/.gitignore" ]; then
+    cp /workspace/.devcontainer/workspace.gitignore /workspace/.gitignore
+    print_info "Set up workspace .gitignore to reduce file tracking"
+fi
+
 # Ensure .cache subdirectories exist with proper permissions
 for subdir in /workspace/.cache/go-build /workspace/.cache/go-generate; do
     if [ ! -d "$subdir" ]; then
