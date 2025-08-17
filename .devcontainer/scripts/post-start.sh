@@ -3,6 +3,12 @@ set -e
 
 echo "🔄 Running post-start setup..."
 
+# Fix permissions for vscode user home directory
+if [ -d "/home/vscode" ]; then
+    sudo chown -R vscode:vscode /home/vscode 2>/dev/null || true
+    sudo chmod 755 /home/vscode 2>/dev/null || true
+fi
+
 # Colors for output
 GREEN='\033[0;32m'
 YELLOW='\033[1;33m'
