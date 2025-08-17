@@ -25,7 +25,7 @@ print_info() {
 # Set up workspace structure following industry best practices
 print_info "Setting up workspace structure..."
 if [ -f "/workspace/.devcontainer/workspace-setup.sh" ]; then
-    bash /workspace/.devcontainer/workspace-setup.sh
+    /bin/bash /workspace/.devcontainer/workspace-setup.sh
     print_status "Workspace structure configured"
 else
     # Fallback to basic directory creation
@@ -262,21 +262,21 @@ fi
 # Set up Claude Code integration for host-based usage
 if [ -f "/workspace/.devcontainer/claude-code-setup.sh" ]; then
     print_info "Setting up Claude Code integration for host-based usage..."
-    bash /workspace/.devcontainer/claude-code-setup.sh
+    /bin/bash /workspace/.devcontainer/claude-code-setup.sh
     print_status "Claude Code integration configured"
 fi
 
 # Set up Terraform subagents
 if [ -f "/workspace/.devcontainer/scripts/subagent-loader.sh" ]; then
     print_info "Installing Terraform development subagents..."
-    bash /workspace/.devcontainer/scripts/subagent-loader.sh
+    /bin/bash /workspace/.devcontainer/scripts/subagent-loader.sh
     print_status "Terraform subagents installed"
 fi
 
 # Set up contribution workflow
 if [ -f "/workspace/.devcontainer/scripts/contribution-setup.sh" ]; then
     print_info "Setting up HashiCorp contribution workflow..."
-    bash /workspace/.devcontainer/scripts/contribution-setup.sh
+    /bin/bash /workspace/.devcontainer/scripts/contribution-setup.sh
     print_status "Contribution workflow configured"
 fi
 
