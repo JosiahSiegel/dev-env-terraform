@@ -154,7 +154,7 @@ EOF
 
 # Create helper script for Claude Code usage
 print_info "Creating Claude Code helper script..."
-cat > /usr/local/bin/claude-in-container << 'EOF'
+sudo tee /usr/local/bin/claude-in-container > /dev/null << 'EOF'
 #!/bin/bash
 # Helper script to run Claude Code with devcontainer settings
 
@@ -183,7 +183,7 @@ else
 fi
 EOF
 
-chmod +x /usr/local/bin/claude-in-container
+sudo chmod +x /usr/local/bin/claude-in-container
 
 # Create MCP configuration file for project
 print_info "Creating MCP configuration..."

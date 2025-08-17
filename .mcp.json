@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "terraform-helper": {
+      "command": "node",
+      "args": ["/workspace/.devcontainer/mcp-servers/terraform-helper.js"],
+      "env": {
+        "TERRAFORM_PATH": "/workspace/terraform",
+        "TERRAFORM_BIN": "/workspace/.artifacts/bin/terraform"
+      }
+    }
+  }
+}

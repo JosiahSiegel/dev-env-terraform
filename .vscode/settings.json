@@ -1,51 +1,17 @@
 {
-    // Git executable path for Windows
-    "git.path": "C:\\Program Files\\Git\\cmd\\git.exe",
-    
-    // Alternative if the above doesn't work:
-    // "git.path": "C:\\Program Files\\Git\\mingw64\\bin\\git.exe",
-    
-    // Dev Container settings
-    "dev.containers.dockerPath": "docker",
-    "dev.containers.defaultExtensions": [
-        "golang.go",
-        "hashicorp.terraform",
-        "ms-azuretools.vscode-docker",
-        "eamodio.gitlens"
-    ],
-    
-    // Terminal settings for Windows
-    "terminal.integrated.profiles.windows": {
-        "Git Bash": {
-            "path": "C:\\Program Files\\Git\\bin\\bash.exe",
-            "icon": "terminal-bash"
-        },
-        "PowerShell": {
-            "source": "PowerShell",
-            "icon": "terminal-powershell"
-        },
-        "Command Prompt": {
-            "path": [
-                "${env:windir}\\Sysnative\\cmd.exe",
-                "${env:windir}\\System32\\cmd.exe"
-            ],
-            "args": [],
-            "icon": "terminal-cmd"
-        }
-    },
-    "terminal.integrated.defaultProfile.windows": "Git Bash",
-    
-    // Workspace settings
-    "files.eol": "\n",
-    "files.insertFinalNewline": true,
-    "files.trimTrailingWhitespace": true,
-    
-    // Go settings (for when not in container)
-    "go.gopath": "${workspaceFolder}/../go",
-    "go.goroot": "C:\\Program Files\\Go",
-    
-    // Docker settings
-    "docker.environment": {
-        "DOCKER_BUILDKIT": "1"
-    }
+  "claude.workspaceFolders": [
+    "/workspace",
+    "/workspace/terraform",
+    "/mnt/c",
+    "/mnt/d"
+  ],
+  "claude.additionalContext": {
+    "terraformSource": "/workspace/terraform",
+    "devcontainerConfig": "/workspace/.devcontainer",
+    "hostDrives": "/mnt/c, /mnt/d"
+  },
+  "terminal.integrated.env.linux": {
+    "CLAUDE_CODE_WORKSPACE": "/workspace",
+    "CLAUDE_CODE_TERRAFORM": "/workspace/terraform"
+  }
 }
