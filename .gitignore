@@ -96,3 +96,9 @@ src
 # Other workspace files
 .workspace.json
 AI_CONTEXT.md
+
+# Cache directories  
+.cache/
+
+# Terraform source (mounted separately)
+terraform/

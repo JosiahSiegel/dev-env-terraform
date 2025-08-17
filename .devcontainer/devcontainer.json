@@ -114,6 +114,10 @@
         "git.path": "/usr/local/bin/git",
         "git.autofetch": true,
         "git.confirmSync": false,
+        "git.autoRepositoryDetection": false,
+        "git.scanRepositories": ["/workspace/terraform"],
+        "git.repositoryScanMaxDepth": 1,
+        "git.ignoreLimitWarning": true,
         "makefile.extensionOutputFolder": "./.vscode",
         "todo-tree.tree.showScanModeButton": false,
         "todo-tree.highlights.enabled": true
