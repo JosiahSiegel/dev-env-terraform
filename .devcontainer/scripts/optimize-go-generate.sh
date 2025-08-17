@@ -100,20 +100,16 @@ if needs_regeneration; then
         make protobuf 2>/dev/null || true
     fi
     
-    # Phase 2: Generate Go code with parallel execution
-    print_info "Phase 2: Running go generate with optimizations..."
+    # Phase 2: Generate Go code
+    print_info "Phase 2: Running go generate..."
     
-    # Use find to parallelize go generate across packages
-    find . -name "*.go" -not -path "./vendor/*" -not -path "./.git/*" \
-        -exec grep -l "//go:generate" {} \; | \
-        xargs -P 4 -I {} dirname {} | \
-        sort -u | \
-        xargs -P 4 -I {} sh -c 'cd {} && go generate -x 2>/dev/null || true'
-    
-    # Phase 3: Run make generate for any remaining generation
-    if [ -f "Makefile" ]; then
-        print_info "Phase 3: Running make generate..."
+    # Since 'make generate' just calls 'go generate ./...' in Terraform,
+    # we'll use make generate directly to respect the project's build process
+    if [ -f "Makefile" ] && grep -q "^generate:" Makefile; then
         make generate 2>/dev/null || true
+    else
+        # Fallback to direct go generate if no Makefile
+        go generate ./... 2>/dev/null || true
     fi
     
     END_TIME=$(date +%s)
