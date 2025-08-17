@@ -127,12 +127,17 @@ RUN echo $USERNAME ALL=\(root\) NOPASSWD:ALL > /etc/sudoers.d/$USERNAME \
     && chmod 0440 /etc/sudoers.d/$USERNAME
 
 # Set up Go workspace and fix home directory permissions
+USER root
 RUN mkdir -p /go/pkg /go/bin /go/src && \
     chown -R $USERNAME:$USERNAME /go && \
+    rm -rf /home/$USERNAME/.vscode-server && \
     mkdir -p /home/$USERNAME/.vscode-server/data/Machine && \
     mkdir -p /home/$USERNAME/.vscode-server/bin && \
+    mkdir -p /home/$USERNAME/.vscode-server/extensions && \
+    touch /home/$USERNAME/.vscode-server/data/Machine/.writeMachineSettingsMarker && \
+    touch /home/$USERNAME/.vscode-server/data/Machine/.writeMachineMCPConfigMarker && \
     chown -R $USERNAME:$USERNAME /home/$USERNAME && \
-    chmod -R 755 /home/$USERNAME/.vscode-server
+    chmod -R 755 /home/$USERNAME
 
 # Configure Oh My Zsh (already installed in base image)
 USER $USERNAME
