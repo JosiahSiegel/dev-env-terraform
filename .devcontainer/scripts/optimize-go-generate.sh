@@ -100,17 +100,15 @@ if needs_regeneration; then
         make protobuf 2>/dev/null || true
     fi
     
-    # Phase 2: Generate Go code
-    print_info "Phase 2: Running go generate..."
+    # Phase 2: Generate Go code with optimizations
+    print_info "Phase 2: Running optimized go generate..."
     
-    # Since 'make generate' just calls 'go generate ./...' in Terraform,
-    # we'll use make generate directly to respect the project's build process
-    if [ -f "Makefile" ] && grep -q "^generate:" Makefile; then
-        make generate 2>/dev/null || true
-    else
-        # Fallback to direct go generate if no Makefile
-        go generate ./... 2>/dev/null || true
-    fi
+    # The optimizations are already applied via environment variables:
+    # GOMAXPROCS=8, GOGC=200, GOMEMLIMIT=4GiB, etc.
+    # These will be used by go generate when it runs
+    
+    # Run go generate with our optimized environment
+    go generate -x ./... 2>&1 | grep -v "^#" || true
     
     END_TIME=$(date +%s)
     DURATION=$((END_TIME - START_TIME))
