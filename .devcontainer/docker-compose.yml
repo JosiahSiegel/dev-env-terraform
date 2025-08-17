@@ -1,0 +1,217 @@
+version: '3.8'
+
+services:
+  terraform-dev:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        # Use Go 1.23 as per Terraform requirements
+        GO_VERSION: 1.23.3
+        TERRAFORM_VERSION: 1.9.8
+        USERNAME: vscode
+        USER_UID: 1000
+        USER_GID: 1000
+    
+    volumes:
+      # Mount the Terraform source code
+      - ../terraform:/workspace/terraform:cached
+      # Mount the dev environment directory
+      - ..:/workspace:cached
+      # Mount host drives for Claude Code access (Windows)
+      - C:/:/mnt/c:ro
+      - D:/:/mnt/d:ro
+      # Mount host drives for Claude Code access (Linux/Mac - uncomment as needed)
+      # - /home:/mnt/home:ro
+      # - /Users:/mnt/Users:ro
+      # Mount Claude Code and MCP configuration from host (Windows paths)
+      - ${USERPROFILE}/.claude:/home/vscode/.claude:ro
+      - ${LOCALAPPDATA}/ClaudeCode:/home/vscode/.local/share/claude-code:ro
+      # Mount MCP servers configuration
+      - ${APPDATA}/claude-mcp:/home/vscode/.config/claude-mcp:ro
+      # Named volumes for persistent data
+      - terraform-dev-gomod:/go/pkg/mod
+      - terraform-dev-gocache:/go/cache
+      - terraform-dev-vscode:/home/vscode/.vscode-server
+      - terraform-dev-vscode-insiders:/home/vscode/.vscode-server-insiders
+      # Docker socket for Docker-in-Docker functionality
+      - /var/run/docker.sock:/var/run/docker.sock
+    
+    # Overrides default command so things don't shut down after the process ends.
+    command: sleep infinity
+    
+    # Network mode for the container
+    network_mode: bridge
+    
+    # Add capabilities for debugging and system tracing
+    cap_add:
+      - SYS_PTRACE
+      - NET_ADMIN
+    
+    # Security options
+    security_opt:
+      - seccomp:unconfined
+      - apparmor:unconfined
+    
+    # Environment variables
+    environment:
+      - GOPATH=/go
+      - GOCACHE=/go/cache
+      - GO111MODULE=on
+      - GOPROXY=https://proxy.golang.org,direct
+      - GOSUMDB=sum.golang.org
+      - CGO_ENABLED=0
+      - TF_LOG_PATH=/workspace/logs/terraform.log
+      - TERRAFORM_DEV=1
+      - TF_DEV=1
+      - TF_ACC_TERRAFORM_PATH=/workspace/.artifacts/bin/terraform
+    
+    # Resource limits
+    deploy:
+      resources:
+        limits:
+          cpus: '4'
+          memory: 8G
+        reservations:
+          cpus: '2'
+          memory: 4G
+    
+    # Restart policy
+    restart: unless-stopped
+    
+    # Hostname
+    hostname: terraform-dev
+    
+    # Extra hosts for testing
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    
+    # Working directory
+    working_dir: /workspace
+
+  # LocalStack for AWS testing
+  localstack:
+    image: localstack/localstack:latest
+    profiles:
+      - aws-testing
+    ports:
+      - "4566:4566"
+      - "4571:4571"
+    environment:
+      - SERVICES=s3,ec2,iam,sts,dynamodb,lambda,apigateway,cloudformation
+      - DEBUG=0
+      - DATA_DIR=/tmp/localstack/data
+      - LAMBDA_EXECUTOR=docker-reuse
+      - HOST_TMP_FOLDER=/tmp/localstack
+      - DOCKER_HOST=unix:///var/run/docker.sock
+    volumes:
+      - localstack-data:/tmp/localstack
+      - /var/run/docker.sock:/var/run/docker.sock
+    networks:
+      - terraform-test
+
+  # Azurite for Azure Storage testing
+  azurite:
+    image: mcr.microsoft.com/azure-storage/azurite:latest
+    profiles:
+      - azure-testing
+    ports:
+      - "10000:10000"
+      - "10001:10001"
+      - "10002:10002"
+    volumes:
+      - azurite-data:/data
+    command: azurite --blobHost 0.0.0.0 --queueHost 0.0.0.0 --tableHost 0.0.0.0 --location /data
+    networks:
+      - terraform-test
+
+  # PostgreSQL for backend testing
+  postgres:
+    image: postgres:16-alpine
+    profiles:
+      - backend-testing
+    environment:
+      - POSTGRES_USER=terraform
+      - POSTGRES_PASSWORD=terraform
+      - POSTGRES_DB=terraform_backend
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks:
+      - terraform-test
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U terraform"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Consul for backend testing
+  consul:
+    image: consul:latest
+    profiles:
+      - backend-testing
+    ports:
+      - "8500:8500"
+      - "8600:8600/udp"
+    command: agent -dev -ui -client=0.0.0.0
+    networks:
+      - terraform-test
+    volumes:
+      - consul-data:/consul/data
+
+  # MinIO for S3-compatible storage testing
+  minio:
+    image: minio/minio:latest
+    profiles:
+      - storage-testing
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    environment:
+      - MINIO_ROOT_USER=minioadmin
+      - MINIO_ROOT_PASSWORD=minioadmin
+    command: server /data --console-address ":9001"
+    volumes:
+      - minio-data:/data
+    networks:
+      - terraform-test
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 30s
+      timeout: 20s
+      retries: 3
+
+  # Redis for caching during development
+  redis:
+    image: redis:7-alpine
+    profiles:
+      - caching
+    ports:
+      - "6379:6379"
+    command: redis-server --appendonly yes
+    volumes:
+      - redis-data:/data
+    networks:
+      - terraform-test
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+networks:
+  terraform-test:
+    driver: bridge
+
+volumes:
+  terraform-dev-gomod:
+  terraform-dev-gocache:
+  terraform-dev-vscode:
+  terraform-dev-vscode-insiders:
+  localstack-data:
+  azurite-data:
+  postgres-data:
+  consul-data:
+  minio-data:
+  redis-data:

@@ -1,0 +1,111 @@
+# Git attributes for Terraform development environment
+
+# Auto detect text files and perform LF normalization
+* text=auto
+
+# Explicitly declare text files
+*.md text
+*.txt text
+*.yml text
+*.yaml text
+*.json text
+*.xml text
+*.sh text eol=lf
+*.bash text eol=lf
+*.zsh text eol=lf
+*.fish text eol=lf
+
+# Go files
+*.go text diff=golang
+*.mod text
+*.sum text
+
+# Terraform files
+*.tf text
+*.tfvars text
+*.hcl text
+
+# Docker files
+Dockerfile text
+docker-compose.yml text
+docker-compose.yaml text
+.dockerignore text
+
+# Configuration files
+.gitignore text
+.gitattributes text
+.editorconfig text
+Makefile text
+makefile text
+*.mk text
+
+# Web files
+*.html text
+*.css text
+*.js text
+*.ts text
+*.jsx text
+*.tsx text
+*.vue text
+*.svg text
+
+# Documentation
+*.rst text
+*.adoc text
+*.textile text
+*.mustache text
+*.csv text
+*.tab text
+*.tsv text
+*.sql text
+
+# Scripts - ensure LF endings for shell scripts
+*.sh text eol=lf
+*.bash text eol=lf
+*.zsh text eol=lf
+gradlew text eol=lf
+
+# Windows scripts - ensure CRLF endings
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+
+# Binary files
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.mov binary
+*.mp4 binary
+*.mp3 binary
+*.flv binary
+*.fla binary
+*.swf binary
+*.gz binary
+*.zip binary
+*.7z binary
+*.ttf binary
+*.eot binary
+*.woff binary
+*.woff2 binary
+*.pyc binary
+*.pdf binary
+*.ez binary
+*.bz2 binary
+*.swp binary
+*.exe binary
+*.dll binary
+*.so binary
+*.dylib binary
+
+# Go specific
+*.pb.go linguist-generated=true
+*_string.go linguist-generated=true
+
+# Vendor files
+vendor/* linguist-vendored
+
+# Generated files
+*.generated.* linguist-generated=true
+*_gen.go linguist-generated=true
