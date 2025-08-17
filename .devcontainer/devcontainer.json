@@ -98,8 +98,7 @@
 
   "mounts": [
     "source=${localWorkspaceFolder}/../terraform,target=/workspace/terraform,type=bind,consistency=cached",
-    "source=terraform-dev-gomod,target=/go/pkg/mod,type=volume",
-    "source=terraform-dev-vscode,target=/home/vscode/.vscode-server,type=volume"
+    "source=terraform-dev-gomod,target=/go/pkg/mod,type=volume"
   ],
 
   "remoteUser": "vscode",
