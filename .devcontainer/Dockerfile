@@ -130,12 +130,17 @@ RUN echo $USERNAME ALL=\(root\) NOPASSWD:ALL > /etc/sudoers.d/$USERNAME \
 RUN mkdir -p /go/pkg /go/bin /go/src && \
     chown -R $USERNAME:$USERNAME /go
 
-# Install Oh My Zsh for better terminal experience
+# Configure Oh My Zsh (already installed in base image)
 USER $USERNAME
-RUN sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" "" --unattended \
-    && git clone https://github.com/zsh-users/zsh-autosuggestions ${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/plugins/zsh-autosuggestions \
-    && git clone https://github.com/zsh-users/zsh-syntax-highlighting.git ${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/plugins/zsh-syntax-highlighting \
-    && sed -i 's/plugins=(git)/plugins=(git golang docker terraform aws kubectl zsh-autosuggestions zsh-syntax-highlighting)/' ~/.zshrc
+RUN if [ ! -d "${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/plugins/zsh-autosuggestions" ]; then \
+        git clone https://github.com/zsh-users/zsh-autosuggestions ${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/plugins/zsh-autosuggestions; \
+    fi \
+    && if [ ! -d "${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/plugins/zsh-syntax-highlighting" ]; then \
+        git clone https://github.com/zsh-users/zsh-syntax-highlighting.git ${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/plugins/zsh-syntax-highlighting; \
+    fi \
+    && if [ -f ~/.zshrc ]; then \
+        sed -i 's/plugins=([^)]*)/plugins=(git golang docker terraform aws kubectl zsh-autosuggestions zsh-syntax-highlighting)/' ~/.zshrc; \
+    fi
 
 # Set up bash completion
 RUN echo 'source /etc/bash_completion' >> ~/.bashrc \
