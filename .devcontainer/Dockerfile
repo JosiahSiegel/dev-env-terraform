@@ -47,23 +47,18 @@ RUN apt-get update && export DEBIAN_FRONTEND=noninteractive \
         tmux \
     && apt-get clean -y && rm -rf /var/lib/apt/lists/*
 
-# Install Go development tools
+# Install Go development tools - essential tools only
 RUN go install golang.org/x/tools/gopls@latest \
     && go install github.com/go-delve/delve/cmd/dlv@latest \
     && go install github.com/golangci/golangci-lint/cmd/golangci-lint@latest \
     && go install golang.org/x/tools/cmd/goimports@latest \
     && go install github.com/fatih/gomodifytags@latest \
     && go install github.com/josharian/impl@latest \
-    && go install github.com/haya14busa/goplay/cmd/goplay@latest \
     && go install github.com/davidrjenni/reftools/cmd/fillstruct@latest \
-    && go install github.com/godoctor/godoctor@latest \
     && go install github.com/rogpeppe/godef@latest \
-    && go install github.com/zmb3/gogetdoc@latest \
     && go install github.com/ramya-rao-a/go-outline@latest \
     && go install github.com/uudashr/gopkgs/v2/cmd/gopkgs@latest \
-    && go install github.com/mdempsky/gocode@latest \
-    && go install github.com/stamblerre/gocode@latest \
-    && go install github.com/cweill/gotests/...@latest \
+    && go install github.com/cweill/gotests/gotests@latest \
     && go install github.com/fatih/motion@latest \
     && go install github.com/koron/iferr@latest \
     && go install honnef.co/go/tools/cmd/staticcheck@latest \
@@ -71,8 +66,7 @@ RUN go install golang.org/x/tools/gopls@latest \
     && go install github.com/segmentio/golines@latest \
     && go install mvdan.cc/gofumpt@latest \
     && go install github.com/google/go-licenses@latest \
-    && go install golang.org/x/vuln/cmd/govulncheck@latest \
-    && go install github.com/goreleaser/goreleaser@latest
+    && go install golang.org/x/vuln/cmd/govulncheck@latest
 
 # Install Protocol Buffer compiler and plugins
 RUN apt-get update && apt-get install -y protobuf-compiler \
@@ -83,7 +77,6 @@ RUN apt-get update && apt-get install -y protobuf-compiler \
 # Install Terraform development specific tools
 RUN go install github.com/hashicorp/hcl/v2/cmd/hclfmt@latest \
     && go install github.com/minamijoyo/hcledit@latest \
-    && go install github.com/liamg/tfsec/cmd/tfsec@latest \
     && go install github.com/terraform-docs/terraform-docs@latest
 
 # Install AWS CLI (useful for testing AWS provider-related code)
