@@ -24,7 +24,7 @@
         {
             "label": "Generate & Build",
             "type": "shell",
-            "command": "/workspace/.devcontainer/scripts/fast-generate.sh && go build -o /workspace/.artifacts/bin/terraform .",
+            "command": "bash /workspace/.devcontainer/scripts/fast-generate.sh && go build -o /workspace/.artifacts/bin/terraform .",
             "options": {
                 "cwd": "/workspace/terraform"
             },
@@ -122,7 +122,7 @@
         {
             "label": "Generate Code (Fast)",
             "type": "shell",
-            "command": "/workspace/.devcontainer/scripts/fast-generate.sh",
+            "command": "bash /workspace/.devcontainer/scripts/fast-generate.sh",
             "options": {
                 "cwd": "/workspace/terraform"
             },
@@ -132,7 +132,7 @@
         {
             "label": "Generate All",
             "type": "shell",
-            "command": "/workspace/.devcontainer/scripts/optimize-go-generate.sh && make protobuf",
+            "command": "bash /workspace/.devcontainer/scripts/optimize-go-generate.sh && make protobuf",
             "options": {
                 "cwd": "/workspace/terraform"
             },

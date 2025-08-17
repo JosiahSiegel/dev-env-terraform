@@ -14,9 +14,10 @@ if [ ! -f "go.mod" ] || [ ! -f "Makefile" ]; then
     fi
 fi
 
-# Source the optimization script
+# Run the optimization script with bash to avoid permission issues
 if [ -f "/workspace/.devcontainer/scripts/optimize-go-generate.sh" ]; then
-    exec /workspace/.devcontainer/scripts/optimize-go-generate.sh "$@"
+    # Use bash to run the script directly, avoiding execute permission issues
+    exec bash /workspace/.devcontainer/scripts/optimize-go-generate.sh "$@"
 else
     # Fallback to basic optimized generation
     export GOMAXPROCS=8
