@@ -95,6 +95,21 @@ RUN go install github.com/hashicorp/hcl/v2/cmd/hclfmt@latest \
 # Stage 5: Cloud provider CLIs (change occasionally)
 FROM terraform-tools AS cloud-tools
 
+# Install Docker CLI for Docker-in-Docker functionality
+RUN curl -fsSL https://download.docker.com/linux/debian/gpg | apt-key add - \
+    && echo "deb [arch=amd64] https://download.docker.com/linux/debian $(lsb_release -cs) stable" | tee /etc/apt/sources.list.d/docker.list \
+    && apt-get update \
+    && apt-get install -y docker-ce-cli \
+    && apt-get clean -y && rm -rf /var/lib/apt/lists/*
+
+# Install GitHub CLI
+RUN curl -fsSL https://cli.github.com/packages/githubcli-archive-keyring.gpg | dd of=/usr/share/keyrings/githubcli-archive-keyring.gpg \
+    && chmod go+r /usr/share/keyrings/githubcli-archive-keyring.gpg \
+    && echo "deb [arch=$(dpkg --print-architecture) signed-by=/usr/share/keyrings/githubcli-archive-keyring.gpg] https://cli.github.com/packages stable main" | tee /etc/apt/sources.list.d/github-cli.list > /dev/null \
+    && apt-get update \
+    && apt-get install -y gh \
+    && apt-get clean -y && rm -rf /var/lib/apt/lists/*
+
 # AWS CLI
 RUN curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "awscliv2.zip" \
     && unzip awscliv2.zip \
@@ -167,7 +182,7 @@ RUN if [ ! -d "${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/plugins/zsh-autosuggestions" ]
         git clone https://github.com/zsh-users/zsh-syntax-highlighting.git ${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/plugins/zsh-syntax-highlighting; \
     fi \
     && if [ -f ~/.zshrc ]; then \
-        sed -i 's/plugins=([^)]*)/plugins=(git golang docker terraform aws kubectl zsh-autosuggestions zsh-syntax-highlighting)/' ~/.zshrc; \
+        sed -i 's/plugins=([^)]*)/plugins=(git golang docker terraform aws zsh-autosuggestions zsh-syntax-highlighting)/' ~/.zshrc; \
     fi
 
 # Set up bash completion
@@ -187,6 +202,13 @@ RUN apt-get autoremove -y \
 
 # Switch back to non-root user
 USER $USERNAME
+
+# Create essential workspace directories
+RUN mkdir -p /workspace/.local \
+    && mkdir -p /workspace/.artifacts/bin \
+    && mkdir -p /workspace/.tasks \
+    && mkdir -p /workspace/logs \
+    && chown -R $USERNAME:$USERNAME /workspace
 
 # Set working directory
 WORKDIR /workspace

@@ -44,6 +44,12 @@ Thumbs.db
 # Build artifacts
 /workspace/bin/
 /workspace/.cache/
+/workspace/.artifacts/
+/workspace/.tasks/
+/workspace/.local/
+.artifacts/
+.tasks/
+.local/
 
 # Test coverage
 *.cover
