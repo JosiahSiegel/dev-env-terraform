@@ -48,7 +48,8 @@ RUN apt-get update && export DEBIAN_FRONTEND=noninteractive \
     && apt-get clean -y && rm -rf /var/lib/apt/lists/*
 
 # Install Go development tools - essential tools only
-RUN go install golang.org/x/tools/gopls@latest \
+# Pin gopls to v0.16.2 which is compatible with Go 1.23
+RUN go install golang.org/x/tools/gopls@v0.16.2 \
     && go install github.com/go-delve/delve/cmd/dlv@latest \
     && go install github.com/golangci/golangci-lint/cmd/golangci-lint@latest \
     && go install golang.org/x/tools/cmd/goimports@latest \
