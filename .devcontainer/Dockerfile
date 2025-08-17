@@ -4,14 +4,8 @@
 # BuildKit inline cache ensures all layers are cached automatically
 
 # Stage 1: Base tools and dependencies that rarely change
-FROM mcr.microsoft.com/devcontainers/go:1.23-bullseye AS base-tools
-
-# Install specific Go version
-ARG GO_VERSION=1.23.3
-RUN wget -O go.tar.gz https://go.dev/dl/go${GO_VERSION}.linux-amd64.tar.gz \
-    && rm -rf /usr/local/go \
-    && tar -C /usr/local -xzf go.tar.gz \
-    && rm go.tar.gz
+# This base image already includes Go 1.24.5
+FROM mcr.microsoft.com/devcontainers/go:1.24-bullseye AS base-tools
 
 # Install system packages (rarely change)
 RUN apt-get update && export DEBIAN_FRONTEND=noninteractive \
@@ -162,8 +156,9 @@ RUN echo $USERNAME ALL=\(root\) NOPASSWD:ALL > /etc/sudoers.d/$USERNAME \
 
 # Set up Go workspace and fix home directory permissions
 USER root
-RUN mkdir -p /go/pkg /go/bin /go/src && \
+RUN mkdir -p /go/pkg /go/bin /go/src /go/cache && \
     chown -R $USERNAME:$USERNAME /go && \
+    chmod -R 755 /go && \
     rm -rf /home/$USERNAME/.vscode-server && \
     mkdir -p /home/$USERNAME/.vscode-server/data/Machine && \
     mkdir -p /home/$USERNAME/.vscode-server/bin && \
@@ -202,15 +197,11 @@ RUN apt-get autoremove -y \
     && apt-get clean -y \
     && rm -rf /var/lib/apt/lists/*
 
+# Verify Git is installed and accessible
+RUN which git && git --version
+
 # Switch back to non-root user
 USER $USERNAME
-
-# Create essential workspace directories
-RUN mkdir -p /workspace/.local \
-    && mkdir -p /workspace/.artifacts/bin \
-    && mkdir -p /workspace/.tasks \
-    && mkdir -p /workspace/logs \
-    && chown -R $USERNAME:$USERNAME /workspace
 
 # Configure Git safe directories for mounted repositories
 RUN git config --global --add safe.directory /workspace/terraform \
@@ -218,5 +209,5 @@ RUN git config --global --add safe.directory /workspace/terraform \
     && git config --global --add safe.directory /workspace/dev-env-terraform \
     && git config --global --add safe.directory '*'
 
-# Set working directory
+# Set working directory (will be created when volume is mounted)
 WORKDIR /workspace

@@ -87,6 +87,7 @@
             "icon": "terminal-bash"
           }
         },
+        "git.path": "/usr/local/bin/git",
         "git.autofetch": true,
         "git.confirmSync": false,
         "makefile.extensionOutputFolder": "./.vscode",
@@ -110,7 +111,7 @@
   
   "remoteEnv": {
     "GOPATH": "/go",
-    "PATH": "/go/bin:/usr/local/go/bin:${PATH}",
+    "PATH": "/usr/local/bin:/usr/bin:/go/bin:/usr/local/go/bin:${PATH}",
     "CGO_ENABLED": "0",
     "GOPROXY": "https://proxy.golang.org,direct",
     "GOSUMDB": "sum.golang.org",

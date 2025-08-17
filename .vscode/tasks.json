@@ -416,18 +416,9 @@
             "problemMatcher": []
         },
         {
-            "label": "Build Optimized DevContainer",
-            "type": "shell",
-            "command": "bash build-optimized.sh",
-            "options": {
-                "cwd": "/workspace/.devcontainer"
-            },
-            "problemMatcher": []
-        },
-        {
             "label": "Rebuild Optimized Stage",
             "type": "shell",
-            "command": "docker build --target runtime --tag terraform-dev:runtime --cache-from terraform-dev:runtime -f Dockerfile .",
+            "command": "docker build --target runtime --tag terraform-dev:runtime --build-arg BUILDKIT_INLINE_CACHE=1 -f Dockerfile .",
             "options": {
                 "cwd": "/workspace/.devcontainer"
             },

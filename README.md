@@ -4,7 +4,7 @@ A comprehensive DevContainer setup for Terraform Core development, providing all
 
 ## Features
 
-- **Go 1.23** development environment (matching Terraform's requirements)
+- **Go 1.24.5** development environment (matching Terraform's upstream requirements)
 - **Multi-stage optimized Docker build** for fast rebuilds with caching
 - **Pre-installed Terraform** and HashiCorp tools
 - **Cloud provider CLIs** (AWS, Azure, GCP)
@@ -227,7 +227,7 @@ Key environment variables are pre-configured:
 - Try rebuilding: "Dev Containers: Rebuild Container"
 
 ### Build fails
-- Check Go version: `go version` (should be 1.23.x)
+- Check Go version: `go version` (should be 1.24.5)
 - Clear module cache: `go clean -modcache`
 - Re-download dependencies: `go mod download`
 
@@ -340,7 +340,7 @@ After starting the DevContainer, verify:
 
 - [ ] Go environment is correct:
   ```bash
-  go version  # Should be 1.23.x
+  go version  # Should be 1.24.5
   go env GOPATH  # Should be /go
   ```
 

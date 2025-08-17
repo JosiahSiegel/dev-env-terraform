@@ -25,13 +25,21 @@ print_error() {
 
 # Create necessary directories for Claude Code
 print_info "Creating Claude Code directories..."
-mkdir -p /home/vscode/.claude
-mkdir -p /home/vscode/.local/share/claude-code
-mkdir -p /workspace/.claude/commands
+# Skip creating .claude directory as it's mounted read-only from host
+if [ ! -d "/home/vscode/.claude" ]; then
+    mkdir -p /home/vscode/.claude 2>/dev/null || print_info ".claude directory is read-only (mounted from host)"
+fi
+# Skip creating .local/share/claude-code as it's mounted read-only from host
+if [ ! -d "/home/vscode/.local/share/claude-code" ]; then
+    mkdir -p /home/vscode/.local/share/claude-code 2>/dev/null || print_info "claude-code directory is read-only (mounted from host)"
+fi
+mkdir -p /workspace/.claude/commands 2>/dev/null || true
 
 # Set up additional working directories for Claude Code
 print_info "Configuring additional working directories..."
-cat > /home/vscode/.claude/settings.json << 'EOF'
+# Only write settings if the directory is writable
+if [ -w "/home/vscode/.claude" ]; then
+    cat > /home/vscode/.claude/settings.json << 'EOF'
 {
   "additionalDirectories": [
     "/workspace/terraform",
@@ -71,6 +79,9 @@ cat > /home/vscode/.claude/settings.json << 'EOF'
   "disableBypassPermissionsMode": false
 }
 EOF
+else
+    print_info "Claude settings are read-only (using host configuration)"
+fi
 
 # Create CLAUDE.md file for the devcontainer environment
 print_info "Creating CLAUDE.md for devcontainer context..."
@@ -82,7 +93,7 @@ This is a Terraform development environment running in a Docker container.
 ## Environment Details
 
 - **Container OS**: Ubuntu Linux
-- **Go Version**: 1.23.3
+- **Go Version**: 1.24.5
 - **Terraform Source**: /workspace/terraform
 - **Host Drives**: Mounted at /mnt/c and /mnt/d (read-only)
 - **Working Directory**: /workspace

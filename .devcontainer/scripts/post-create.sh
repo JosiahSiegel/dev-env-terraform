@@ -6,6 +6,13 @@ export PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/l
 
 echo "🚀 Running post-create setup for Terraform development environment..."
 
+# Fix Go directory permissions if needed (for mounted volumes)
+if [ ! -w "/go/cache" ] || [ ! -w "/go/pkg/mod" ]; then
+    echo "Fixing Go directory permissions..."
+    sudo chown -R vscode:vscode /go 2>/dev/null || true
+    sudo chmod -R 755 /go 2>/dev/null || true
+fi
+
 # Colors for output
 RED='\033[0;31m'
 GREEN='\033[0;32m'
@@ -27,16 +34,31 @@ print_info() {
 
 # Set up workspace structure following industry best practices
 print_info "Setting up workspace structure..."
+
+# Create essential workspace directories with proper permissions
+for dir in /workspace/.local /workspace/.artifacts /workspace/.artifacts/bin /workspace/.tasks /workspace/logs /workspace/.cache /workspace/.config; do
+    if [ ! -d "$dir" ]; then
+        sudo mkdir -p "$dir"
+        sudo chown -R vscode:vscode "$dir"
+        sudo chmod -R 755 "$dir"
+    fi
+done
+
+# Ensure .cache subdirectories exist with proper permissions
+for subdir in /workspace/.cache/go-build /workspace/.cache/go-generate; do
+    if [ ! -d "$subdir" ]; then
+        sudo mkdir -p "$subdir"
+        sudo chown -R vscode:vscode "$subdir"
+        sudo chmod -R 755 "$subdir"
+    fi
+done
+
+# Run additional workspace setup if it exists
 if [ -f "/workspace/.devcontainer/workspace-setup.sh" ]; then
     /bin/bash /workspace/.devcontainer/workspace-setup.sh
-    print_status "Workspace structure configured"
-else
-    # Fallback to basic directory creation
-    mkdir -p /workspace/logs
-    mkdir -p /workspace/bin
-    mkdir -p /workspace/.cache
-    mkdir -p /workspace/.config
 fi
+
+print_status "Workspace structure configured"
 
 # Set up Git configuration for the fork
 print_info "Configuring Git..."
@@ -74,7 +96,7 @@ if [ -d "/workspace/terraform/.git" ]; then
 fi
 
 # Build Terraform if source is available
-if [ -d "/workspace/terraform" ]; then
+if [ -d "/workspace/terraform" ] && [ -f "/workspace/terraform/go.mod" ]; then
     print_info "Building Terraform from source..."
     cd /workspace/terraform
     
@@ -82,25 +104,40 @@ if [ -d "/workspace/terraform" ]; then
     if [ ! -f "/workspace/.artifacts/bin/terraform" ]; then
         # Build Terraform using task runner
         if [ -f "/workspace/.local/task-runner.sh" ]; then
-            /workspace/.local/task-runner.sh build
+            if /workspace/.local/task-runner.sh build; then
+                print_status "Terraform built successfully"
+                if [ -f "/workspace/.artifacts/bin/terraform" ]; then
+                    /workspace/.artifacts/bin/terraform version
+                fi
+            else
+                print_error "Failed to build Terraform (this is expected on first setup)"
+                print_info "You can build Terraform later using: tfbuild or task build"
+            fi
         else
             # Fallback to direct build
-            go build -o /workspace/.artifacts/bin/terraform .
-        fi
-        if [ $? -eq 0 ]; then
-            print_status "Terraform built successfully"
-            /workspace/.artifacts/bin/terraform version
-        else
-            print_error "Failed to build Terraform"
+            if go build -o /workspace/.artifacts/bin/terraform .; then
+                print_status "Terraform built successfully"
+                /workspace/.artifacts/bin/terraform version
+            else
+                print_error "Failed to build Terraform (this is expected on first setup)"
+                print_info "You can build Terraform later using: tfbuild or go build"
+            fi
         fi
     else
         print_status "Terraform binary already exists"
+        /workspace/.artifacts/bin/terraform version || true
     fi
+    
+    # Set up Go build cache for better performance
+    export GOCACHE="/workspace/.cache/go-build"
+    export GOMODCACHE="/go/pkg/mod"
+    GENERATED_CACHE="/workspace/.cache/go-generate"
     
     # Generate any required files
     if [ -f "Makefile" ]; then
-        print_info "Running make generate..."
-        make generate 2>/dev/null || print_info "Make generate completed with warnings"
+        print_info "Running make generate (this may take a few minutes on first run)..."
+        # Run with increased parallelism and caching
+        GOMAXPROCS=4 GOCACHE=$GOCACHE GOMODCACHE=$GOMODCACHE make generate 2>/dev/null || print_info "Make generate completed with warnings"
     fi
 fi
 
@@ -261,11 +298,9 @@ EOF
 # Set up MCP configuration if mounted
 if [ -d "/home/vscode/.config/claude-mcp" ]; then
     print_info "MCP configuration detected from host"
-    # Create symbolic link for MCP servers
-    if [ ! -L "$HOME/.config/claude-mcp" ] && [ -d "/home/vscode/.config/claude-mcp" ]; then
-        ln -sf /home/vscode/.config/claude-mcp $HOME/.config/claude-mcp
-        print_status "Linked MCP configuration"
-    fi
+    # Since the directory is already mounted at the correct location, no symlink needed
+    # The mount is read-only, so we can't create symlinks in that directory
+    print_status "MCP configuration available at /home/vscode/.config/claude-mcp"
 fi
 
 # Set up Claude Code integration for host-based usage

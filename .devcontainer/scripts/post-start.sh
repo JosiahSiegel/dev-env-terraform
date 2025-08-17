@@ -6,6 +6,11 @@ export PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/l
 
 echo "🔄 Running post-start setup..."
 
+# Fix Git availability for VS Code
+if [ -f /workspace/.devcontainer/scripts/fix-git.sh ]; then
+    /bin/bash /workspace/.devcontainer/scripts/fix-git.sh
+fi
+
 # Fix permissions for vscode user home directory
 if [ -d "/home/vscode" ]; then
     sudo chown -R vscode:vscode /home/vscode 2>/dev/null || true

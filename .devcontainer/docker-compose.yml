@@ -9,8 +9,7 @@ services:
       dockerfile: Dockerfile
       target: runtime
       args:
-        # Use Go 1.23 as per Terraform requirements
-        GO_VERSION: 1.23.3
+        # Terraform version to install
         TERRAFORM_VERSION: 1.9.8
         USERNAME: vscode
         USER_UID: 1000
@@ -23,8 +22,8 @@ services:
           - type=local,dest=/tmp/.buildx-cache,mode=max
     
     volumes:
-      # Mount the Terraform source code
-      - ../terraform:/workspace/terraform:cached
+      # Mount the Terraform source code from absolute path
+      - C:/repos/terraform:/workspace/terraform:cached
       # Mount the dev environment directory
       - ..:/workspace:cached
       # Mount host drives for Claude Code access (Windows)
@@ -41,6 +40,7 @@ services:
       # Named volumes for persistent data
       - terraform-dev-gomod:/go/pkg/mod
       - terraform-dev-gocache:/go/cache
+      - terraform-dev-workspace-cache:/workspace/.cache
       - terraform-dev-vscode:/home/vscode/.vscode-server
       - terraform-dev-vscode-insiders:/home/vscode/.vscode-server-insiders
       # Docker socket for Docker-in-Docker functionality
@@ -65,7 +65,7 @@ services:
     # Environment variables
     environment:
       - GOPATH=/go
-      - GOCACHE=/go/cache
+      - GOCACHE=/workspace/.cache/go-build
       - GO111MODULE=on
       - GOPROXY=https://proxy.golang.org,direct
       - GOSUMDB=sum.golang.org
@@ -216,6 +216,7 @@ networks:
 volumes:
   terraform-dev-gomod:
   terraform-dev-gocache:
+  terraform-dev-workspace-cache:
   terraform-dev-vscode:
   terraform-dev-vscode-insiders:
   localstack-data:

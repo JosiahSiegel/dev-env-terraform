@@ -7,7 +7,7 @@ This file provides comprehensive guidance to Claude Code when working with the T
 This is a **development environment** for contributing to Terraform Core via:
 - **Fork Repository**: https://github.com/JosiahSiegel/terraform
 - **Upstream Repository**: https://github.com/hashicorp/terraform
-- **Development Container**: Fully configured Go 1.23 environment with all Terraform development tools
+- **Development Container**: Fully configured Go 1.24.5 environment with all Terraform development tools (matching upstream requirements)
 
 ## Workspace Organization (Industry Standard Pattern)
 
@@ -88,6 +88,58 @@ git push origin feature/your-feature-name
 
 # 5. Create pull request to upstream via GitHub UI
 ```
+
+## Testing DevContainer Build Changes
+
+When making changes to the DevContainer setup, test the build using these commands:
+
+### Building the DevContainer
+```bash
+# Navigate to DevContainer directory
+cd C:/repos/dev-env-terraform/.devcontainer
+
+# Build the Docker image (shows last 50 lines for readability)
+docker build --target runtime --tag terraform-dev:latest --build-arg BUILDKIT_INLINE_CACHE=1 -f Dockerfile . 2>&1 | tail -50
+
+# Or for full output:
+docker build --target runtime --tag terraform-dev:latest --build-arg BUILDKIT_INLINE_CACHE=1 -f Dockerfile .
+
+# Check if build succeeded
+docker images terraform-dev:latest
+```
+
+### Starting and Testing the Container
+```bash
+# Start the container
+cd C:/repos/dev-env-terraform/.devcontainer
+docker-compose up -d terraform-dev
+
+# Verify container is running
+docker ps --filter "label=com.docker.compose.project=dev-env-terraform"
+
+# Test post-create script
+docker exec devcontainer-terraform-dev-1 /bin/bash -c "cd /workspace && /bin/bash /workspace/.devcontainer/scripts/post-create.sh"
+
+# Check container logs for errors
+docker logs devcontainer-terraform-dev-1
+
+# Stop and remove container
+docker-compose down
+```
+
+### Common Build Issues and Fixes
+
+1. **Permission errors with /workspace directory**: 
+   - Don't create /workspace subdirectories in Dockerfile
+   - Create them in post-create.sh instead (after volume mount)
+
+2. **Build cache not working**:
+   - Ensure BUILDKIT_INLINE_CACHE=1 is set
+   - Use multi-stage builds to optimize caching
+
+3. **Commands not found in scripts**:
+   - Add PATH export at beginning of shell scripts
+   - Use full paths like /bin/bash instead of just bash
 
 ## Key Commands
 
