@@ -117,14 +117,13 @@ RUN go install github.com/mfridman/tparse@latest \
     && go install github.com/kyoh86/richgo@latest \
     && go install github.com/onsi/ginkgo/v2/ginkgo@latest
 
-# Create non-root user with sudo access
+# Configure the existing vscode user (already in base image)
 ARG USERNAME=vscode
 ARG USER_UID=1000
 ARG USER_GID=$USER_UID
 
-RUN groupadd --gid $USER_GID $USERNAME \
-    && useradd --uid $USER_UID --gid $USER_GID -m $USERNAME \
-    && echo $USERNAME ALL=\(root\) NOPASSWD:ALL > /etc/sudoers.d/$USERNAME \
+# Ensure vscode user has sudo access
+RUN echo $USERNAME ALL=\(root\) NOPASSWD:ALL > /etc/sudoers.d/$USERNAME \
     && chmod 0440 /etc/sudoers.d/$USERNAME
 
 # Set up Go workspace
