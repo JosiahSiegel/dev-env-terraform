@@ -15,6 +15,12 @@ services:
         USERNAME: vscode
         USER_UID: 1000
         USER_GID: 1000
+        BUILDKIT_INLINE_CACHE: 1
+      x-bake:
+        cache-from:
+          - type=local,src=/tmp/.buildx-cache
+        cache-to:
+          - type=local,dest=/tmp/.buildx-cache,mode=max
     
     volumes:
       # Mount the Terraform source code
