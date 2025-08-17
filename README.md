@@ -5,6 +5,7 @@ A comprehensive DevContainer setup for Terraform Core development, providing all
 ## Features
 
 - **Go 1.23** development environment (matching Terraform's requirements)
+- **Multi-stage optimized Docker build** for fast rebuilds with caching
 - **Pre-installed Terraform** and HashiCorp tools
 - **Cloud provider CLIs** (AWS, Azure, GCP)
 - **Testing infrastructure** (LocalStack, Azurite, PostgreSQL, Consul, MinIO)
@@ -23,23 +24,29 @@ A comprehensive DevContainer setup for Terraform Core development, providing all
 
 1. **Clone this repository:**
    ```bash
-   git clone <this-repo> dev-env-terraform
+   git clone https://github.com/JosiahSiegel/dev-env-terraform.git
    ```
 
-2. **Open in VS Code:**
+2. **Clone your Terraform fork (if not already done):**
+   ```bash
+   git clone https://github.com/JosiahSiegel/terraform.git
+   ```
+
+3. **Open in VS Code:**
    ```bash
    cd dev-env-terraform
    code .
    ```
 
-3. **Start the Dev Container:**
+4. **Start the Dev Container:**
    - Press `F1` and select "Dev Containers: Reopen in Container"
    - Or click the green button in the bottom-left corner and select "Reopen in Container"
 
-4. **Wait for initialization:**
+5. **Wait for initialization:**
    - The container will build (first time takes ~10-15 minutes)
    - Post-create scripts will set up the environment
    - Terraform will be built automatically if source is available
+
 
 ## Directory Structure
 

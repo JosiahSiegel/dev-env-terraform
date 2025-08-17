@@ -1,20 +1,17 @@
-FROM mcr.microsoft.com/devcontainers/go:1.23-bullseye
+# Multi-stage optimized Dockerfile for Terraform Development
+# This uses multi-stage builds to cache dependencies and tools separately
 
-# Install specific Go version that Terraform uses
+# Stage 1: Base tools and dependencies that rarely change
+FROM mcr.microsoft.com/devcontainers/go:1.23-bullseye AS base-tools
+
+# Install specific Go version
 ARG GO_VERSION=1.23.3
 RUN wget -O go.tar.gz https://go.dev/dl/go${GO_VERSION}.linux-amd64.tar.gz \
     && rm -rf /usr/local/go \
     && tar -C /usr/local -xzf go.tar.gz \
     && rm go.tar.gz
 
-# Install Terraform and related tools
-ARG TERRAFORM_VERSION=1.9.8
-RUN wget -O terraform.zip https://releases.hashicorp.com/terraform/${TERRAFORM_VERSION}/terraform_${TERRAFORM_VERSION}_linux_amd64.zip \
-    && unzip terraform.zip -d /usr/local/bin \
-    && rm terraform.zip \
-    && terraform version
-
-# Install additional development tools
+# Install system packages (rarely change)
 RUN apt-get update && export DEBIAN_FRONTEND=noninteractive \
     && apt-get -y install --no-install-recommends \
         build-essential \
@@ -45,57 +42,77 @@ RUN apt-get update && export DEBIAN_FRONTEND=noninteractive \
         dnsutils \
         htop \
         tmux \
+        protobuf-compiler \
     && apt-get clean -y && rm -rf /var/lib/apt/lists/*
 
-# Install Go development tools - essential tools only
-# Pin gopls to v0.16.2 which is compatible with Go 1.23
+# Stage 2: Go tools (change occasionally)
+FROM base-tools AS go-tools
+
+# Install Go development tools with specific versions
+# Pin versions for reproducibility
 RUN go install golang.org/x/tools/gopls@v0.16.2 \
-    && go install github.com/go-delve/delve/cmd/dlv@latest \
-    && go install github.com/golangci/golangci-lint/cmd/golangci-lint@latest \
+    && go install github.com/go-delve/delve/cmd/dlv@v1.22.0 \
+    && go install github.com/golangci/golangci-lint/cmd/golangci-lint@v1.55.2 \
     && go install golang.org/x/tools/cmd/goimports@latest \
-    && go install github.com/fatih/gomodifytags@latest \
-    && go install github.com/josharian/impl@latest \
+    && go install github.com/fatih/gomodifytags@v1.16.0 \
+    && go install github.com/josharian/impl@v1.2.0 \
     && go install github.com/davidrjenni/reftools/cmd/fillstruct@latest \
-    && go install github.com/rogpeppe/godef@latest \
-    && go install github.com/ramya-rao-a/go-outline@latest \
-    && go install github.com/uudashr/gopkgs/v2/cmd/gopkgs@latest \
-    && go install github.com/cweill/gotests/gotests@latest \
-    && go install github.com/fatih/motion@latest \
-    && go install github.com/koron/iferr@latest \
-    && go install honnef.co/go/tools/cmd/staticcheck@latest \
-    && go install github.com/nishanths/exhaustive/cmd/exhaustive@latest \
-    && go install github.com/segmentio/golines@latest \
-    && go install mvdan.cc/gofumpt@latest \
-    && go install github.com/google/go-licenses@latest \
+    && go install github.com/rogpeppe/godef@v1.1.2 \
+    && go install github.com/ramya-rao-a/go-outline@v0.0.0-20210608161538-9736a4bde949 \
+    && go install github.com/uudashr/gopkgs/v2/cmd/gopkgs@v2.1.2 \
+    && go install github.com/cweill/gotests/gotests@v1.6.0 \
+    && go install github.com/fatih/motion@v1.2.0 \
+    && go install github.com/koron/iferr@v0.0.0-20180615142939-bb332a3b1d91 \
+    && go install honnef.co/go/tools/cmd/staticcheck@v0.4.6 \
+    && go install github.com/nishanths/exhaustive/cmd/exhaustive@v0.12.0 \
+    && go install github.com/segmentio/golines@v0.11.0 \
+    && go install mvdan.cc/gofumpt@v0.5.0 \
+    && go install github.com/google/go-licenses@v1.6.0 \
     && go install golang.org/x/vuln/cmd/govulncheck@latest
 
-# Install Protocol Buffer compiler and plugins
-RUN apt-get update && apt-get install -y protobuf-compiler \
-    && go install google.golang.org/protobuf/cmd/protoc-gen-go@latest \
-    && go install google.golang.org/grpc/cmd/protoc-gen-go-grpc@latest \
-    && apt-get clean -y && rm -rf /var/lib/apt/lists/*
+# Stage 3: Protocol buffer and gRPC tools
+FROM go-tools AS protobuf-tools
 
-# Install Terraform development specific tools
+RUN go install google.golang.org/protobuf/cmd/protoc-gen-go@v1.31.0 \
+    && go install google.golang.org/grpc/cmd/protoc-gen-go-grpc@v1.3.0
+
+# Stage 4: Terraform specific tools
+FROM protobuf-tools AS terraform-tools
+
+# Install Terraform
+ARG TERRAFORM_VERSION=1.9.8
+RUN wget -O terraform.zip https://releases.hashicorp.com/terraform/${TERRAFORM_VERSION}/terraform_${TERRAFORM_VERSION}_linux_amd64.zip \
+    && unzip terraform.zip -d /usr/local/bin \
+    && rm terraform.zip \
+    && terraform version
+
+# Install Terraform development tools
 RUN go install github.com/hashicorp/hcl/v2/cmd/hclfmt@latest \
     && go install github.com/minamijoyo/hcledit@latest \
-    && go install github.com/terraform-docs/terraform-docs@latest
+    && go install github.com/terraform-docs/terraform-docs@latest \
+    && go install github.com/hashicorp/terraform-equivalence-testing@latest
 
-# Install AWS CLI (useful for testing AWS provider-related code)
+# Stage 5: Cloud provider CLIs (change occasionally)
+FROM terraform-tools AS cloud-tools
+
+# AWS CLI
 RUN curl "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip" -o "awscliv2.zip" \
     && unzip awscliv2.zip \
     && ./aws/install \
     && rm -rf awscliv2.zip aws
 
-# Install Azure CLI (useful for testing Azure provider-related code)
+# Azure CLI
 RUN curl -sL https://aka.ms/InstallAzureCLIDeb | bash
 
-# Install Google Cloud SDK (useful for testing GCP provider-related code)
+# Google Cloud SDK
 RUN echo "deb [signed-by=/usr/share/keyrings/cloud.google.gpg] https://packages.cloud.google.com/apt cloud-sdk main" | tee -a /etc/apt/sources.list.d/google-cloud-sdk.list \
     && curl https://packages.cloud.google.com/apt/doc/apt-key.gpg | apt-key --keyring /usr/share/keyrings/cloud.google.gpg add - \
     && apt-get update && apt-get install -y google-cloud-cli \
     && apt-get clean -y && rm -rf /var/lib/apt/lists/*
 
-# Install HashiCorp tools
+# Stage 6: HashiCorp tools
+FROM cloud-tools AS hashicorp-tools
+
 RUN wget -O- https://apt.releases.hashicorp.com/gpg | gpg --dearmor -o /usr/share/keyrings/hashicorp-archive-keyring.gpg \
     && echo "deb [signed-by=/usr/share/keyrings/hashicorp-archive-keyring.gpg] https://apt.releases.hashicorp.com $(lsb_release -cs) main" | tee /etc/apt/sources.list.d/hashicorp.list \
     && apt-get update && apt-get install -y \
@@ -106,18 +123,18 @@ RUN wget -O- https://apt.releases.hashicorp.com/gpg | gpg --dearmor -o /usr/shar
         waypoint \
     && apt-get clean -y && rm -rf /var/lib/apt/lists/*
 
-# Install terraform-equivalence-testing tool
-RUN go install github.com/hashicorp/terraform-equivalence-testing@latest
+# Stage 7: Testing tools
+FROM hashicorp-tools AS testing-tools
 
-# Changie removed - was causing build issues
+RUN go install github.com/mfridman/tparse@v0.13.2 \
+    && go install github.com/rakyll/gotest@v0.0.6 \
+    && go install github.com/kyoh86/richgo@v0.3.12 \
+    && go install github.com/onsi/ginkgo/v2/ginkgo@v2.13.2
 
-# Install additional testing tools
-RUN go install github.com/mfridman/tparse@latest \
-    && go install github.com/rakyll/gotest@latest \
-    && go install github.com/kyoh86/richgo@latest \
-    && go install github.com/onsi/ginkgo/v2/ginkgo@latest
+# Stage 8: Final runtime stage
+FROM testing-tools AS runtime
 
-# Configure the existing vscode user (already in base image)
+# Configure the existing vscode user
 ARG USERNAME=vscode
 ARG USER_UID=1000
 ARG USER_GID=$USER_UID
@@ -134,6 +151,8 @@ RUN mkdir -p /go/pkg /go/bin /go/src && \
     mkdir -p /home/$USERNAME/.vscode-server/data/Machine && \
     mkdir -p /home/$USERNAME/.vscode-server/bin && \
     mkdir -p /home/$USERNAME/.vscode-server/extensions && \
+    mkdir -p /home/$USERNAME/.vscode-server/logs && \
+    mkdir -p /home/$USERNAME/.vscode-server/data/User && \
     touch /home/$USERNAME/.vscode-server/data/Machine/.writeMachineSettingsMarker && \
     touch /home/$USERNAME/.vscode-server/data/Machine/.writeMachineMCPConfigMarker && \
     chown -R $USERNAME:$USERNAME /home/$USERNAME && \

@@ -24,7 +24,7 @@ for stage in "${stages[@]}"; do
         --target "$stage" \
         --tag "terraform-dev:$stage" \
         --cache-from "terraform-dev:$stage" \
-        -f Dockerfile.optimized \
+        -f Dockerfile \
         .
 done
 
