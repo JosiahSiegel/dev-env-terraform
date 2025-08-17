@@ -133,11 +133,17 @@ if [ -d "/workspace/terraform" ] && [ -f "/workspace/terraform/go.mod" ]; then
     export GOMODCACHE="/go/pkg/mod"
     GENERATED_CACHE="/workspace/.cache/go-generate"
     
-    # Generate any required files
+    # Generate any required files with advanced optimizations
     if [ -f "Makefile" ]; then
-        print_info "Running make generate (this may take a few minutes on first run)..."
-        # Run with increased parallelism and caching
-        GOMAXPROCS=4 GOCACHE=$GOCACHE GOMODCACHE=$GOMODCACHE make generate 2>/dev/null || print_info "Make generate completed with warnings"
+        print_info "Running optimized make generate (this may take a few minutes on first run)..."
+        # Use the optimized generation script with Context7 research improvements
+        if [ -f "/workspace/.devcontainer/scripts/optimize-go-generate.sh" ]; then
+            chmod +x /workspace/.devcontainer/scripts/optimize-go-generate.sh
+            /workspace/.devcontainer/scripts/optimize-go-generate.sh
+        else
+            # Fallback to basic optimization if script not available
+            GOMAXPROCS=4 GOCACHE=$GOCACHE GOMODCACHE=$GOMODCACHE make generate 2>/dev/null || print_info "Make generate completed with warnings"
+        fi
     fi
 fi
 
@@ -179,6 +185,8 @@ alias tfdev='TF_LOG=DEBUG /workspace/.artifacts/bin/terraform'
 alias tftest='cd /workspace/terraform && go test'
 alias tfbuild='cd /workspace/terraform && /workspace/.local/task-runner.sh build'
 alias tfcheck='cd /workspace/terraform && make fmtcheck && make vetcheck'
+alias fast-generate='/workspace/.devcontainer/scripts/fast-generate.sh'
+alias tfgen='fast-generate'  # Short alias for quick access
 
 # Quick navigation
 alias cdtf='cd /workspace/terraform'

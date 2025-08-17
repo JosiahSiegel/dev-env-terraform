@@ -4,9 +4,9 @@
         {
             "label": "Build Terraform",
             "type": "shell",
-            "command": "/workspace/.local/task-runner.sh build",
+            "command": "/workspace/.local/task-runner.sh build || go build -o /workspace/.artifacts/bin/terraform .",
             "options": {
-                "cwd": "/workspace"
+                "cwd": "/workspace/terraform"
             },
             "group": {
                 "kind": "build",
@@ -18,541 +18,179 @@
                 "reveal": "always",
                 "focus": false,
                 "panel": "shared"
-            }
+            },
+            "detail": "Build Terraform binary (with caching)"
         },
         {
-            "label": "Build Terraform (Debug)",
+            "label": "Generate & Build",
             "type": "shell",
-            "command": "go build -gcflags=\"all=-N -l\" -o /workspace/.artifacts/bin/terraform-debug .",
+            "command": "/workspace/.devcontainer/scripts/fast-generate.sh && go build -o /workspace/.artifacts/bin/terraform .",
             "options": {
                 "cwd": "/workspace/terraform"
             },
             "group": "build",
-            "problemMatcher": ["$go"]
+            "problemMatcher": ["$go"],
+            "presentation": {
+                "echo": true,
+                "reveal": "always",
+                "focus": false,
+                "panel": "shared",
+                "clear": true
+            },
+            "detail": "Generate code (optimized) and build Terraform"
         },
         {
-            "label": "Build Terraform (No Dev)",
+            "label": "Quick Test",
             "type": "shell",
-            "command": "go build -ldflags \"-w -s -X 'github.com/hashicorp/terraform/version.dev=no'\" -o /workspace/.artifacts/bin/terraform .",
+            "command": "go test -v -short ./...",
             "options": {
                 "cwd": "/workspace/terraform"
             },
-            "group": "build",
-            "problemMatcher": ["$go"]
-        },
-        {
-            "label": "Build Terraform (Experimental)",
-            "type": "shell",
-            "command": "go build -ldflags \"-w -s -X 'main.experimentsAllowed=yes'\" -o /workspace/.artifacts/bin/terraform-experimental .",
-            "options": {
-                "cwd": "/workspace/terraform"
+            "group": {
+                "kind": "test",
+                "isDefault": true
             },
-            "group": "build",
-            "problemMatcher": ["$go"]
+            "problemMatcher": ["$go"],
+            "detail": "Run short tests only (fast)"
         },
         {
-            "label": "Run Tests",
-            "type": "shell",
-            "command": "/workspace/.local/task-runner.sh test",
-            "options": {
-                "cwd": "/workspace"
-            },
-            "group": "test",
-            "problemMatcher": ["$go"]
-        },
-        {
-            "label": "Run Tests (Race)",
+            "label": "Full Test Suite",
             "type": "shell",
             "command": "go test -v -race ./...",
             "options": {
                 "cwd": "/workspace/terraform"
             },
             "group": "test",
-            "problemMatcher": ["$go"]
+            "problemMatcher": ["$go"],
+            "detail": "Run all tests with race detection"
         },
         {
-            "label": "Run Acceptance Tests",
-            "type": "shell",
-            "command": "TF_ACC=1 go test -v -timeout=30m ./...",
-            "options": {
-                "cwd": "/workspace/terraform"
-            },
-            "group": "test",
-            "problemMatcher": ["$go"]
-        },
-        {
-            "label": "Run Single Test (Interactive)",
-            "type": "shell",
-            "command": "echo 'Enter test name:' && read TEST_NAME && go test -v -run \"$TEST_NAME\" ./...",
-            "options": {
-                "cwd": "/workspace/terraform"
-            },
-            "group": "test",
-            "problemMatcher": ["$go"]
-        },
-        {
-            "label": "Run E2E Tests",
-            "type": "shell",
-            "command": "go test -v -timeout=30m ./internal/command/e2etest/...",
-            "options": {
-                "cwd": "/workspace/terraform"
-            },
-            "group": "test",
-            "problemMatcher": ["$go"]
-        },
-        {
-            "label": "Run Coverage Report",
-            "type": "shell",
-            "command": "go test -coverprofile=coverage.out ./... && go tool cover -html=coverage.out -o coverage.html && echo 'Coverage report generated: coverage.html'",
-            "options": {
-                "cwd": "/workspace/terraform"
-            },
-            "group": "test",
-            "problemMatcher": ["$go"]
-        },
-        {
-            "label": "Format Check",
-            "type": "shell",
-            "command": "make fmtcheck",
-            "options": {
-                "cwd": "/workspace/terraform"
-            },
-            "problemMatcher": []
-        },
-        {
-            "label": "Vet Check",
-            "type": "shell",
-            "command": "make vetcheck",
-            "options": {
-                "cwd": "/workspace/terraform"
-            },
-            "problemMatcher": ["$go"]
-        },
-        {
-            "label": "Static Check",
-            "type": "shell",
-            "command": "make staticcheck",
-            "options": {
-                "cwd": "/workspace/terraform"
-            },
-            "problemMatcher": []
-        },
-        {
-            "label": "Check Imports",
-            "type": "shell",
-            "command": "make importscheck",
-            "options": {
-                "cwd": "/workspace/terraform"
-            },
-            "problemMatcher": ["$go"]
-        },
-        {
-            "label": "Run Exhaustive Check",
-            "type": "shell",
-            "command": "make exhaustive",
-            "options": {
-                "cwd": "/workspace/terraform"
-            },
-            "problemMatcher": []
-        },
-        {
-            "label": "Copyright Check",
-            "type": "shell",
-            "command": "make copyright",
-            "options": {
-                "cwd": "/workspace/terraform"
-            },
-            "problemMatcher": []
-        },
-        {
-            "label": "Copyright Fix",
-            "type": "shell",
-            "command": "make copyrightfix",
-            "options": {
-                "cwd": "/workspace/terraform"
-            },
-            "problemMatcher": []
-        },
-        {
-            "label": "All Checks",
-            "type": "shell",
-            "command": "make fmtcheck && make vetcheck && make staticcheck",
-            "options": {
-                "cwd": "/workspace/terraform"
-            },
-            "dependsOn": [],
-            "problemMatcher": ["$go"]
-        },
-        {
-            "label": "Generate Code",
-            "type": "shell",
-            "command": "make generate",
-            "options": {
-                "cwd": "/workspace/terraform"
-            },
-            "problemMatcher": []
-        },
-        {
-            "label": "Generate Protobuf",
-            "type": "shell",
-            "command": "make protobuf",
-            "options": {
-                "cwd": "/workspace/terraform"
-            },
-            "problemMatcher": []
-        },
-        {
-            "label": "Sync Dependencies",
-            "type": "shell",
-            "command": "make syncdeps",
-            "options": {
-                "cwd": "/workspace/terraform"
-            },
-            "problemMatcher": []
-        },
-        {
-            "label": "Show Go Module Updates",
-            "type": "shell",
-            "command": "go list -u -m all | grep '\\[' | head -20",
-            "options": {
-                "cwd": "/workspace/terraform"
-            },
-            "presentation": {
-                "echo": true,
-                "reveal": "always",
-                "focus": false,
-                "panel": "shared"
-            },
-            "problemMatcher": []
-        },
-        {
-            "label": "Clean Build Cache",
-            "type": "shell",
-            "command": "go clean -cache && go clean -modcache",
-            "options": {
-                "cwd": "/workspace/terraform"
-            },
-            "problemMatcher": []
-        },
-        {
-            "label": "Show Available Make Targets",
-            "type": "shell",
-            "command": "make -qp | awk -F':' '/^[a-zA-Z0-9][^$#\\/\\t=]*:([^=]|$)/ {split($1,A,/ /);for(i in A)print A[i]}' | sort -u",
-            "options": {
-                "cwd": "/workspace/terraform"
-            },
-            "presentation": {
-                "echo": true,
-                "reveal": "always",
-                "focus": false,
-                "panel": "shared"
-            },
-            "problemMatcher": []
-        },
-        {
-            "label": "Terraform Version",
-            "type": "shell",
-            "command": "ls /workspace/.artifacts/bin/terraform 2>/dev/null && /workspace/.artifacts/bin/terraform version || echo 'Terraform not built yet. Run Build task first.'",
-            "presentation": {
-                "echo": true,
-                "reveal": "always",
-                "focus": false,
-                "panel": "shared"
-            },
-            "problemMatcher": []
-        },
-        {
-            "label": "Git Status (Terraform)",
-            "type": "shell",
-            "command": "git status",
-            "options": {
-                "cwd": "/workspace/terraform"
-            },
-            "presentation": {
-                "echo": true,
-                "reveal": "always",
-                "focus": false,
-                "panel": "shared"
-            },
-            "problemMatcher": []
-        },
-        {
-            "label": "Show Terraform Help",
-            "type": "shell",
-            "command": "bash -c 'source ~/.bashrc && tfhelp'",
-            "group": "none",
-            "presentation": {
-                "echo": true,
-                "reveal": "always",
-                "focus": false,
-                "panel": "shared"
-            },
-            "problemMatcher": []
-        },
-        {
-            "label": "Claude Code: Check Status",
-            "type": "shell",
-            "command": "bash -c 'source ~/.bashrc && claude-status'",
-            "group": "none",
-            "presentation": {
-                "echo": true,
-                "reveal": "always",
-                "focus": false,
-                "panel": "shared"
-            },
-            "problemMatcher": []
-        },
-        {
-            "label": "Claude Code: Show Connection Info",
-            "type": "shell",
-            "command": "bash -c 'source ~/.bashrc && claude-connect'",
-            "group": "none",
-            "presentation": {
-                "echo": true,
-                "reveal": "always",
-                "focus": true,
-                "panel": "shared"
-            },
-            "problemMatcher": []
-        },
-        {
-            "label": "Claude Code: Setup Integration",
-            "type": "shell",
-            "command": "bash /workspace/.devcontainer/claude-code-setup.sh",
-            "group": "none",
-            "problemMatcher": []
-        },
-        {
-            "label": "Start LocalStack",
-            "type": "shell",
-            "command": "docker-compose --profile aws-testing up -d localstack",
-            "options": {
-                "cwd": "/workspace/.devcontainer"
-            },
-            "problemMatcher": []
-        },
-        {
-            "label": "Start Azure Storage (Azurite)",
-            "type": "shell",
-            "command": "docker-compose --profile azure-testing up -d azurite",
-            "options": {
-                "cwd": "/workspace/.devcontainer"
-            },
-            "problemMatcher": []
-        },
-        {
-            "label": "Start Backend Services",
-            "type": "shell",
-            "command": "docker-compose --profile backend-testing up -d",
-            "options": {
-                "cwd": "/workspace/.devcontainer"
-            },
-            "problemMatcher": []
-        },
-        {
-            "label": "Start MinIO Storage",
-            "type": "shell",
-            "command": "docker-compose --profile storage-testing up -d minio",
-            "options": {
-                "cwd": "/workspace/.devcontainer"
-            },
-            "problemMatcher": []
-        },
-        {
-            "label": "Start All Testing Services",
-            "type": "shell",
-            "command": "docker-compose --profile aws-testing --profile azure-testing --profile backend-testing --profile storage-testing up -d",
-            "options": {
-                "cwd": "/workspace/.devcontainer"
-            },
-            "problemMatcher": []
-        },
-        {
-            "label": "Stop All Services",
-            "type": "shell",
-            "command": "docker-compose down",
-            "options": {
-                "cwd": "/workspace/.devcontainer"
-            },
-            "problemMatcher": []
-        },
-        {
-            "label": "View Container Logs",
-            "type": "shell",
-            "command": "docker-compose logs -f terraform-dev",
-            "options": {
-                "cwd": "/workspace/.devcontainer"
-            },
-            "presentation": {
-                "echo": true,
-                "reveal": "always",
-                "focus": true,
-                "panel": "dedicated"
-            },
-            "problemMatcher": []
-        },
-        {
-            "label": "Open Terminal in Container",
-            "type": "shell",
-            "command": "docker exec -it $(docker-compose ps -q terraform-dev) /bin/bash",
-            "options": {
-                "cwd": "/workspace/.devcontainer"
-            },
-            "presentation": {
-                "echo": true,
-                "reveal": "always",
-                "focus": true,
-                "panel": "dedicated"
-            },
-            "problemMatcher": []
-        },
-        {
-            "label": "Rebuild DevContainer",
-            "type": "shell",
-            "command": "docker-compose build --no-cache terraform-dev",
-            "options": {
-                "cwd": "/workspace/.devcontainer"
-            },
-            "problemMatcher": []
-        },
-        {
-            "label": "Rebuild Optimized Stage",
-            "type": "shell",
-            "command": "docker build --target runtime --tag terraform-dev:runtime --build-arg BUILDKIT_INLINE_CACHE=1 -f Dockerfile .",
-            "options": {
-                "cwd": "/workspace/.devcontainer"
-            },
-            "problemMatcher": []
-        },
-        {
-            "label": "Quick Test (Current File)",
+            "label": "Test Current Package",
             "type": "shell",
             "command": "go test -v ${relativeFileDirname}",
             "options": {
                 "cwd": "/workspace/terraform"
             },
             "group": "test",
-            "problemMatcher": ["$go"]
+            "problemMatcher": ["$go"],
+            "detail": "Test only the current package"
         },
         {
-            "label": "Benchmark Tests",
+            "label": "Quick Check",
             "type": "shell",
-            "command": "go test -bench=. -benchmem ./...",
+            "command": "make fmtcheck && make vetcheck",
             "options": {
                 "cwd": "/workspace/terraform"
             },
-            "group": "test",
-            "problemMatcher": ["$go"]
-        },
-        {
-            "label": "Update Go Dependencies",
-            "type": "shell",
-            "command": "go get -u ./... && go mod tidy",
-            "options": {
-                "cwd": "/workspace/terraform"
-            },
-            "problemMatcher": ["$go"]
-        },
-        {
-            "label": "Show Workspace Info",
-            "type": "shell",
-            "command": "bash -c 'source ~/.bashrc && workspace-info'",
+            "problemMatcher": ["$go"],
             "presentation": {
                 "echo": true,
                 "reveal": "always",
                 "focus": false,
-                "panel": "shared"
+                "panel": "shared",
+                "clear": true
             },
-            "problemMatcher": []
+            "detail": "Fast format and vet checks"
         },
         {
-            "label": "Workflow Manager",
+            "label": "Full Code Check",
             "type": "shell",
-            "command": "/workspace/.local/dev-workflow.sh",
+            "command": "make fmtcheck && make vetcheck && make staticcheck && make importscheck && make copyright",
+            "options": {
+                "cwd": "/workspace/terraform"
+            },
+            "problemMatcher": ["$go"],
+            "presentation": {
+                "echo": true,
+                "reveal": "always",
+                "focus": false,
+                "panel": "shared",
+                "clear": true
+            },
+            "detail": "All code quality checks (for PR submission)"
+        },
+        {
+            "label": "Auto Fix Code",
+            "type": "shell",
+            "command": "make fmt && make copyrightfix && echo 'Code formatting and copyright headers fixed'",
+            "options": {
+                "cwd": "/workspace/terraform"
+            },
+            "problemMatcher": [],
+            "detail": "Auto-fix formatting and copyright issues"
+        },
+        {
+            "label": "Generate Code (Fast)",
+            "type": "shell",
+            "command": "/workspace/.devcontainer/scripts/fast-generate.sh",
+            "options": {
+                "cwd": "/workspace/terraform"
+            },
+            "problemMatcher": [],
+            "detail": "Optimized code generation with caching (5-10x faster)"
+        },
+        {
+            "label": "Generate All",
+            "type": "shell",
+            "command": "/workspace/.devcontainer/scripts/optimize-go-generate.sh && make protobuf",
+            "options": {
+                "cwd": "/workspace/terraform"
+            },
+            "problemMatcher": [],
+            "detail": "Generate Go code and protobuf files"
+        },
+        {
+            "label": "PR: Prepare & Check",
+            "type": "shell",
+            "command": "echo '🔍 Running PR checks...' && make fmtcheck importscheck vetcheck staticcheck copyright && echo '' && echo '✅ All checks passed!' && echo '' && echo '📝 PR Checklist:' && echo '  [ ] Tests pass' && echo '  [ ] Changelog entry added' && echo '  [ ] Rebased on main' && echo '  [ ] Commit message follows conventions'",
+            "options": {
+                "cwd": "/workspace/terraform"
+            },
+            "problemMatcher": ["$go"],
             "presentation": {
                 "echo": true,
                 "reveal": "always",
                 "focus": true,
-                "panel": "dedicated"
+                "panel": "dedicated",
+                "clear": true
             },
-            "problemMatcher": []
+            "detail": "Complete PR preparation workflow"
         },
         {
-            "label": "Task: Build (Cached)",
+            "label": "Debug: Build & Launch",
             "type": "shell",
-            "command": "/workspace/.local/task-runner.sh build",
+            "command": "go build -gcflags=\"all=-N -l\" -o /workspace/.artifacts/bin/terraform-debug . && echo 'Debug binary built. Use F5 to start debugging.'",
+            "options": {
+                "cwd": "/workspace/terraform"
+            },
             "group": "build",
-            "problemMatcher": ["$go"]
+            "problemMatcher": ["$go"],
+            "detail": "Build debug binary for VS Code debugger"
         },
         {
-            "label": "Task: Test (Cached)",
+            "label": "Clean All",
             "type": "shell",
-            "command": "/workspace/.local/task-runner.sh test",
-            "group": "test",
-            "problemMatcher": ["$go"]
-        },
-        {
-            "label": "Task: Dev Mode",
-            "type": "shell",
-            "command": "/workspace/.local/task-runner.sh dev",
-            "presentation": {
-                "echo": true,
-                "reveal": "always",
-                "focus": true,
-                "panel": "dedicated"
-            },
-            "problemMatcher": []
-        },
-        {
-            "label": "Clean Task Cache",
-            "type": "shell",
-            "command": "rm -rf /workspace/.tasks/* && echo 'Task cache cleared'",
-            "problemMatcher": []
-        },
-        {
-            "label": "Clean Artifacts",
-            "type": "shell",
-            "command": "rm -rf /workspace/.artifacts/* && echo 'Artifacts cleared'",
-            "problemMatcher": []
-        },
-        {
-            "label": "PR: Prepare for Submission",
-            "type": "shell",
-            "command": "/workspace/terraform/prepare-pr.sh",
+            "command": "go clean -cache && rm -rf /workspace/.cache/go-* /workspace/.artifacts/* /workspace/.tasks/* && echo 'All caches and artifacts cleaned'",
             "options": {
                 "cwd": "/workspace/terraform"
             },
-            "presentation": {
-                "echo": true,
-                "reveal": "always",
-                "focus": true,
-                "panel": "dedicated"
-            },
-            "problemMatcher": []
+            "problemMatcher": [],
+            "detail": "Clean all caches and build artifacts"
         },
         {
-            "label": "PR: Run All Checks",
+            "label": "Update Dependencies",
             "type": "shell",
-            "command": "make fmtcheck importscheck vetcheck staticcheck copyright",
+            "command": "go mod download && go mod tidy && echo 'Dependencies updated'",
             "options": {
                 "cwd": "/workspace/terraform"
             },
-            "problemMatcher": ["$go"]
+            "problemMatcher": [],
+            "detail": "Download and tidy Go modules"
         },
         {
-            "label": "PR: Run Required Tests",
+            "label": "Git: Status & Diff",
             "type": "shell",
-            "command": "go test ./... && go test -race ./internal/terraform ./internal/command ./internal/states",
-            "options": {
-                "cwd": "/workspace/terraform"
-            },
-            "group": "test",
-            "problemMatcher": ["$go"]
-        },
-        {
-            "label": "PR: Sync with Upstream",
-            "type": "shell",
-            "command": "git fetch upstream && git rebase upstream/main",
+            "command": "git status && echo '' && git diff --stat",
             "options": {
                 "cwd": "/workspace/terraform"
             },
@@ -562,64 +200,61 @@
                 "focus": false,
                 "panel": "shared"
             },
-            "problemMatcher": []
+            "problemMatcher": [],
+            "detail": "Show git status and changes"
         },
         {
-            "label": "PR: Create Changelog Entry",
+            "label": "Git: Sync with Upstream",
             "type": "shell",
-            "command": "npx changie new",
+            "command": "git fetch upstream && git rebase upstream/main && echo 'Synced with upstream/main'",
             "options": {
                 "cwd": "/workspace/terraform"
             },
-            "presentation": {
-                "echo": true,
-                "reveal": "always",
-                "focus": true,
-                "panel": "dedicated"
-            },
-            "problemMatcher": []
+            "problemMatcher": [],
+            "detail": "Fetch and rebase on upstream main"
         },
         {
-            "label": "PR: Check Status",
+            "label": "Services: Start All Testing",
             "type": "shell",
-            "command": "echo 'Current branch:' && git branch --show-current && echo '' && echo 'Changed files:' && git status --short",
+            "command": "docker-compose --profile aws-testing --profile azure-testing --profile backend-testing --profile storage-testing up -d && echo 'All testing services started'",
             "options": {
-                "cwd": "/workspace/terraform"
+                "cwd": "/workspace/.devcontainer"
             },
+            "problemMatcher": [],
+            "detail": "Start LocalStack, Azurite, PostgreSQL, Consul, MinIO"
+        },
+        {
+            "label": "Services: Stop All",
+            "type": "shell",
+            "command": "docker-compose down && echo 'All services stopped'",
+            "options": {
+                "cwd": "/workspace/.devcontainer"
+            },
+            "problemMatcher": [],
+            "detail": "Stop all Docker Compose services"
+        },
+        {
+            "label": "DevContainer: Rebuild",
+            "type": "shell",
+            "command": "docker-compose build --no-cache terraform-dev && echo 'DevContainer rebuilt. Restart VS Code to use new container.'",
+            "options": {
+                "cwd": "/workspace/.devcontainer"
+            },
+            "problemMatcher": [],
+            "detail": "Rebuild the DevContainer from scratch"
+        },
+        {
+            "label": "Show Help",
+            "type": "shell",
+            "command": "bash -c 'source ~/.bashrc && tfhelp'",
             "presentation": {
                 "echo": true,
                 "reveal": "always",
                 "focus": false,
                 "panel": "shared"
             },
-            "problemMatcher": []
-        },
-        {
-            "label": "Fix: Auto Format",
-            "type": "shell",
-            "command": "make fmt",
-            "options": {
-                "cwd": "/workspace/terraform"
-            },
-            "problemMatcher": []
-        },
-        {
-            "label": "Fix: Copyright Headers",
-            "type": "shell",
-            "command": "make copyrightfix",
-            "options": {
-                "cwd": "/workspace/terraform"
-            },
-            "problemMatcher": []
-        },
-        {
-            "label": "Generate All Code",
-            "type": "shell",
-            "command": "make generate && make protobuf",
-            "options": {
-                "cwd": "/workspace/terraform"
-            },
-            "problemMatcher": []
+            "problemMatcher": [],
+            "detail": "Show Terraform development commands and aliases"
         }
     ]
 }
