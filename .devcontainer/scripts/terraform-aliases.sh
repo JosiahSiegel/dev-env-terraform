@@ -31,12 +31,55 @@ alias tftrace='TF_LOG=TRACE $(ensure_terraform)'
 
 # Test aliases - Full test suite can take 30+ minutes
 # tftest runs short tests with reasonable timeout
-alias tftest='cd /workspace/terraform && echo "Running short tests (use tftest-full for complete suite)..." && go test -short -timeout 10m ./... && echo "Tests completed successfully!"'
-alias tftest-full='cd /workspace/terraform && echo "Running FULL test suite (this may take 30+ minutes)..." && go test -v ./...'
+tftest() {
+    cd /workspace/terraform
+    echo "Running short tests (use tftest-full for complete suite)..."
+    if go test -short -timeout 10m ./... 2>&1; then
+        echo "✅ Tests completed successfully!"
+        return 0
+    else
+        local exit_code=$?
+        if [ $exit_code -eq 124 ]; then
+            echo "⏱️  Tests timed out after 10 minutes. Use tftest-quick for faster results."
+        else
+            echo "❌ Tests failed with exit code: $exit_code"
+        fi
+        return $exit_code
+    fi
+}
+
+tftest-full() {
+    cd /workspace/terraform
+    echo "Running FULL test suite (this may take 30+ minutes)..."
+    if go test -v ./... 2>&1; then
+        echo "✅ All tests passed!"
+        return 0
+    else
+        echo "❌ Some tests failed"
+        return 1
+    fi
+}
+
+tftest-quick() {
+    cd /workspace/terraform
+    echo "Running quick core tests..."
+    if go test -short -timeout 2m ./internal/terraform ./internal/command ./internal/states 2>&1; then
+        echo "✅ Quick tests completed successfully!"
+        return 0
+    else
+        local exit_code=$?
+        if [ $exit_code -eq 124 ]; then
+            echo "⏱️  Tests timed out. Try testing individual packages."
+        else
+            echo "❌ Tests failed with exit code: $exit_code"
+        fi
+        return $exit_code
+    fi
+}
+
 alias tftest-race='cd /workspace/terraform && echo "Running race detection tests..." && go test -race -short -timeout 10m ./...'
 alias tftest-short='cd /workspace/terraform && go test -short -timeout 5m ./...'
 alias tftest-pkg='cd /workspace/terraform && go test -v -timeout 5m'
-alias tftest-quick='cd /workspace/terraform && echo "Running quick core tests..." && go test -short -timeout 2m ./internal/terraform ./internal/command ./internal/states && echo "Quick tests completed!"'
 
 # Build aliases
 alias tfbuild='cd /workspace/terraform && go build -o terraform .'
@@ -97,3 +140,6 @@ EOF
 
 # Export functions so they're available in subshells
 export -f ensure_terraform
+export -f tftest
+export -f tftest-full
+export -f tftest-quick
