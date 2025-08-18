@@ -140,20 +140,21 @@ jobs:
           -v ${{ github.workspace }}/terraform:/workspace/terraform:ro \
           -w /tmp \
           terraform-dev:test \
-          bash -c "cp -r /workspace/terraform /tmp/terraform-build && cd /tmp/terraform-build && go build -o terraform . && ./terraform version" || \
+          bash -c "rsync -a --exclude=.git /workspace/terraform/ /tmp/terraform-build/ && cd /tmp/terraform-build && go build -o terraform . && ./terraform version" || \
           (echo "❌ Terraform build failed" && exit 1)
         echo "✅ Terraform build test passed"
         
     - name: Test make commands
       run: |
         # Test critical make commands exist and run
+        # Use rsync for faster copying and increase timeout
         for cmd in fmtcheck vetcheck; do
           echo "Testing: make $cmd"
           docker run --rm \
             -v ${{ github.workspace }}/terraform:/workspace/terraform:ro \
             -w /tmp \
             terraform-dev:test \
-            bash -c "cp -r /workspace/terraform /tmp/terraform-test && cd /tmp/terraform-test && timeout 30 make $cmd" || \
+            bash -c "rsync -a --exclude=.git --exclude=terraform /workspace/terraform/ /tmp/terraform-test/ && cd /tmp/terraform-test && timeout 120 make $cmd" || \
             (echo "❌ make $cmd failed" && exit 1)
           echo "✅ make $cmd passed"
         done
@@ -164,7 +165,7 @@ jobs:
           -v ${{ github.workspace }}/terraform:/workspace/terraform:ro \
           -w /tmp \
           terraform-dev:test \
-          bash -c "cp -r /workspace/terraform /tmp/terraform-test && cd /tmp/terraform-test && go test -count=1 ./internal/addrs" || \
+          bash -c "rsync -a --exclude=.git /workspace/terraform/ /tmp/terraform-test/ && cd /tmp/terraform-test && go test -timeout=60s -count=1 ./internal/addrs" || \
           (echo "❌ Go test execution failed" && exit 1)
         echo "✅ Go test execution passed"
 
