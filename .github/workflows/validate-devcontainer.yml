@@ -143,6 +143,16 @@ jobs:
           (echo "❌ Terraform build failed" && exit 1)
         echo "✅ Terraform build test passed"
         
+    - name: Download Go dependencies
+      run: |
+        echo "Pre-downloading Go dependencies..."
+        docker run --rm \
+          -v ${{ github.workspace }}/terraform:/workspace/terraform:ro \
+          terraform-dev:test \
+          bash -c "mkdir -p /tmp/terraform-deps && cp -r /workspace/terraform/. /tmp/terraform-deps/ && cd /tmp/terraform-deps && rm -rf .git && go mod download" || \
+          echo "⚠️ Some dependencies failed to download (will retry during build)"
+        echo "✅ Dependency download attempted"
+        
     - name: Test make commands
       run: |
         # Test critical make commands exist and run
@@ -151,7 +161,7 @@ jobs:
           docker run --rm \
             -v ${{ github.workspace }}/terraform:/workspace/terraform:ro \
             terraform-dev:test \
-            bash -c "mkdir -p /tmp/terraform-test && cp -r /workspace/terraform/. /tmp/terraform-test/ && cd /tmp/terraform-test && rm -rf .git terraform && timeout 120 make $cmd" || \
+            bash -c "mkdir -p /tmp/terraform-test && cp -r /workspace/terraform/. /tmp/terraform-test/ && cd /tmp/terraform-test && rm -rf .git terraform && timeout 300 make $cmd" || \
             (echo "❌ make $cmd failed" && exit 1)
           echo "✅ make $cmd passed"
         done
