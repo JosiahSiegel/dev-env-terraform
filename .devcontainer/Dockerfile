@@ -60,7 +60,7 @@ FROM base-tools AS go-tools
 # Some tools that depend on older golang.org/x/tools will be skipped
 
 # Essential tools that work with Go 1.25
-RUN go install github.com/go-delve/delve/cmd/dlv@v1.24.0
+RUN go install github.com/go-delve/delve/cmd/dlv@v1.25.1
 RUN go install github.com/fatih/gomodifytags@v1.17.0
 RUN go install github.com/josharian/impl@v1.4.0  
 RUN go install github.com/rogpeppe/godef@v1.1.2
