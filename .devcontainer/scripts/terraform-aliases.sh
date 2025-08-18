@@ -29,11 +29,14 @@ alias tf='$(ensure_terraform)'
 alias tfdev='TF_LOG=DEBUG $(ensure_terraform)'
 alias tftrace='TF_LOG=TRACE $(ensure_terraform)'
 
-# Test aliases that actually work
-alias tftest='cd /workspace/terraform && go test -v ./...'
-alias tftest-race='cd /workspace/terraform && go test -race ./...'
-alias tftest-short='cd /workspace/terraform && go test -short ./...'
-alias tftest-pkg='cd /workspace/terraform && go test -v'
+# Test aliases - Full test suite can take 30+ minutes
+# tftest runs short tests with reasonable timeout
+alias tftest='cd /workspace/terraform && echo "Running short tests (use tftest-full for complete suite)..." && go test -short -timeout 10m ./... && echo "Tests completed successfully!"'
+alias tftest-full='cd /workspace/terraform && echo "Running FULL test suite (this may take 30+ minutes)..." && go test -v ./...'
+alias tftest-race='cd /workspace/terraform && echo "Running race detection tests..." && go test -race -short -timeout 10m ./...'
+alias tftest-short='cd /workspace/terraform && go test -short -timeout 5m ./...'
+alias tftest-pkg='cd /workspace/terraform && go test -v -timeout 5m'
+alias tftest-quick='cd /workspace/terraform && echo "Running quick core tests..." && go test -short -timeout 2m ./internal/terraform ./internal/command ./internal/states && echo "Quick tests completed!"'
 
 # Build aliases
 alias tfbuild='cd /workspace/terraform && go build -o terraform .'
@@ -64,9 +67,10 @@ Terraform Development Commands:
   tftrace     - Run terraform with TRACE logging
   
 Testing:
-  tftest      - Run all tests with verbose output
+  tftest      - Run short tests with 10m timeout (recommended)
+  tftest-quick- Run core tests only (2m - fastest)
+  tftest-full - Run ALL tests (30+ minutes)
   tftest-race - Run tests with race detection
-  tftest-short- Run only short tests
   tftest-pkg  - Run tests in current package
   
 Building:
