@@ -209,3 +209,19 @@ jobs:
             echo "✅ Valid JSON: $file"
           fi
         done
+
+  cleanup-old-packages:
+    runs-on: ubuntu-latest
+    needs: build-container
+    permissions:
+      packages: write
+    
+    steps:
+    - name: Delete old container packages
+      uses: actions/delete-package-versions@v5
+      with:
+        package-name: 'dev-env-terraform-devcontainer'
+        package-type: 'container'
+        min-versions-to-keep: 5
+        delete-only-pre-release-versions: false
+        token: ${{ secrets.GITHUB_TOKEN }}
