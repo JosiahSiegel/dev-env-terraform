@@ -14,9 +14,20 @@ on:
       - '.vscode/**'
   workflow_dispatch:
 
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: ${{ github.repository }}-devcontainer
+
 jobs:
   build-container:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    
+    outputs:
+      image-tag: ${{ steps.meta.outputs.tags }}
+      image-digest: ${{ steps.docker-build.outputs.digest }}
     
     steps:
     - name: Checkout repository
@@ -24,51 +35,69 @@ jobs:
       
     - name: Set up Docker Buildx
       uses: docker/setup-buildx-action@v3
-      with:
-        buildkitd-flags: --debug
       
-    - name: Build DevContainer
+    - name: Log in to GitHub Container Registry
+      uses: docker/login-action@v3
+      with:
+        registry: ${{ env.REGISTRY }}
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
+      
+    - name: Extract metadata
+      id: meta
+      uses: docker/metadata-action@v5
+      with:
+        images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
+        tags: |
+          type=ref,event=branch
+          type=ref,event=pr
+          type=sha,prefix={{branch}}-
+          type=raw,value=latest,enable={{is_default_branch}}
+      
+    - name: Build and push DevContainer
+      id: docker-build
       uses: docker/build-push-action@v5
       with:
         context: .devcontainer
         file: .devcontainer/Dockerfile
         target: runtime
-        tags: terraform-dev:test
-        cache-from: |
-          type=gha,scope=buildkit-terraform-dev
-          type=gha,scope=buildkit-terraform-dev-runtime
-        cache-to: |
-          type=gha,mode=min,scope=buildkit-terraform-dev-runtime
-        load: true
-        push: false
+        tags: ${{ steps.meta.outputs.tags }}
+        labels: ${{ steps.meta.outputs.labels }}
+        cache-from: type=gha,scope=buildkit-terraform-dev
+        cache-to: type=gha,mode=min,scope=buildkit-terraform-dev
+        push: true
+        platforms: linux/amd64
         
     - name: Test Go version
       run: |
-        docker run --rm terraform-dev:test go version | grep -q "go1.25" || \
+        docker run --rm ${{ steps.meta.outputs.tags }} go version | grep -q "go1.25" || \
           (echo "❌ Go version check failed" && exit 1)
         echo "✅ Go version check passed"
         
     - name: Test Delve installation
       run: |
-        docker run --rm terraform-dev:test which dlv || \
+        docker run --rm ${{ steps.meta.outputs.tags }} which dlv || \
           (echo "❌ Delve not found" && exit 1)
         echo "✅ Delve check passed"
         
     - name: Test Git configuration
       run: |
-        docker run --rm terraform-dev:test git config --global --get-all safe.directory | grep -q '\*' || \
+        docker run --rm ${{ steps.meta.outputs.tags }} git config --global --get-all safe.directory | grep -q '\*' || \
           (echo "❌ Git safe.directory not configured" && exit 1)
         echo "✅ Git configuration check passed"
         
     - name: Test protoc installation
       run: |
-        docker run --rm terraform-dev:test which protoc || \
+        docker run --rm ${{ steps.meta.outputs.tags }} which protoc || \
           (echo "❌ Protoc not found" && exit 1)
         echo "✅ Protoc check passed"
 
   validate-terraform-workflow:
     runs-on: ubuntu-latest
-    needs: build-container  # Ensures build completes first and cache is warm
+    needs: build-container
+    permissions:
+      contents: read
+      packages: read
     
     steps:
     - name: Checkout repository
@@ -80,33 +109,20 @@ jobs:
         repository: hashicorp/terraform
         path: terraform
         
-    - name: Set up Docker Buildx
-      uses: docker/setup-buildx-action@v3
+    - name: Log in to GitHub Container Registry
+      uses: docker/login-action@v3
       with:
-        buildkitd-flags: --debug
+        registry: ${{ env.REGISTRY }}
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
       
-    - name: Load DevContainer from cache
-      id: docker-build
-      uses: docker/build-push-action@v5
-      with:
-        context: .devcontainer
-        file: .devcontainer/Dockerfile
-        target: runtime
-        tags: terraform-dev:test
-        cache-from: |
-          type=gha,scope=buildkit-terraform-dev-runtime
-          type=gha,scope=buildkit-terraform-dev
-        cache-to: |
-          type=gha,mode=min,scope=buildkit-terraform-dev-runtime
-        push: false
-        load: true
-        
-    - name: Cache status
+    - name: Pull DevContainer image
       run: |
-        echo "Docker build completed"
-        echo "Image digest: ${{ steps.docker-build.outputs.digest }}"
-        echo "Metadata: ${{ steps.docker-build.outputs.metadata }}"
-        docker images | grep terraform-dev
+        IMAGE_TAG="${{ needs.build-container.outputs.image-tag }}"
+        echo "Pulling image: $IMAGE_TAG"
+        docker pull "$IMAGE_TAG"
+        docker tag "$IMAGE_TAG" terraform-dev:test
+        echo "✅ Image pulled and tagged successfully"
         
     - name: Test Terraform build
       run: |
