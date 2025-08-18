@@ -137,10 +137,10 @@ jobs:
     - name: Test Terraform build
       run: |
         docker run --rm \
-          -v ${{ github.workspace }}/terraform:/workspace/terraform \
-          -w /workspace/terraform \
+          -v ${{ github.workspace }}/terraform:/workspace/terraform:ro \
+          -w /tmp \
           terraform-dev:test \
-          bash -c "go build -o terraform . && ./terraform version" || \
+          bash -c "cp -r /workspace/terraform /tmp/terraform-build && cd /tmp/terraform-build && go build -o terraform . && ./terraform version" || \
           (echo "❌ Terraform build failed" && exit 1)
         echo "✅ Terraform build test passed"
         
@@ -150,10 +150,10 @@ jobs:
         for cmd in fmtcheck vetcheck; do
           echo "Testing: make $cmd"
           docker run --rm \
-            -v ${{ github.workspace }}/terraform:/workspace/terraform \
-            -w /workspace/terraform \
+            -v ${{ github.workspace }}/terraform:/workspace/terraform:ro \
+            -w /tmp \
             terraform-dev:test \
-            timeout 30 make $cmd || \
+            bash -c "cp -r /workspace/terraform /tmp/terraform-test && cd /tmp/terraform-test && timeout 30 make $cmd" || \
             (echo "❌ make $cmd failed" && exit 1)
           echo "✅ make $cmd passed"
         done
@@ -161,10 +161,10 @@ jobs:
     - name: Test Go test execution
       run: |
         docker run --rm \
-          -v ${{ github.workspace }}/terraform:/workspace/terraform \
-          -w /workspace/terraform \
+          -v ${{ github.workspace }}/terraform:/workspace/terraform:ro \
+          -w /tmp \
           terraform-dev:test \
-          go test -count=1 ./internal/addrs || \
+          bash -c "cp -r /workspace/terraform /tmp/terraform-test && cd /tmp/terraform-test && go test -count=1 ./internal/addrs" || \
           (echo "❌ Go test execution failed" && exit 1)
         echo "✅ Go test execution passed"
 
