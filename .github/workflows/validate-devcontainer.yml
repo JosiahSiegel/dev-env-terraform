@@ -24,6 +24,8 @@ jobs:
       
     - name: Set up Docker Buildx
       uses: docker/setup-buildx-action@v3
+      with:
+        buildkitd-flags: --debug
       
     - name: Build DevContainer
       uses: docker/build-push-action@v5
@@ -32,8 +34,11 @@ jobs:
         file: .devcontainer/Dockerfile
         target: runtime
         tags: terraform-dev:test
-        cache-from: type=gha
-        cache-to: type=gha,mode=max
+        cache-from: |
+          type=gha,scope=buildkit-terraform-dev
+          type=gha,scope=buildkit-terraform-dev-runtime
+        cache-to: |
+          type=gha,mode=min,scope=buildkit-terraform-dev-runtime
         load: true
         push: false
         
@@ -77,6 +82,8 @@ jobs:
         
     - name: Set up Docker Buildx
       uses: docker/setup-buildx-action@v3
+      with:
+        buildkitd-flags: --debug
       
     - name: Load DevContainer from cache
       id: docker-build
@@ -86,8 +93,11 @@ jobs:
         file: .devcontainer/Dockerfile
         target: runtime
         tags: terraform-dev:test
-        cache-from: type=gha
-        cache-to: type=gha,mode=max  # Also update cache if needed
+        cache-from: |
+          type=gha,scope=buildkit-terraform-dev-runtime
+          type=gha,scope=buildkit-terraform-dev
+        cache-to: |
+          type=gha,mode=min,scope=buildkit-terraform-dev-runtime
         push: false
         load: true
         
