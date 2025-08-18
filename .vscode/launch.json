@@ -2,7 +2,19 @@
     "version": "0.2.0",
     "configurations": [
         {
-            "name": "Run Terraform in debug mode",
+            "name": "Debug Terraform Version",
+            "request": "launch",
+            "type": "go",
+            "args": [
+                "version"
+            ],
+            "mode": "debug",
+            "program": "${workspaceFolder}/terraform",
+            "console": "integratedTerminal",
+            "showLog": false
+        },
+        {
+            "name": "Debug Terraform Plan (test dir)",
             "request": "launch",
             "type": "go",
             "args": [
@@ -15,10 +27,11 @@
             "showLog": false,
             "env": {
                 "TF_LOG": "DEBUG"
-            }
+            },
+            "preLaunchTask": "Init Test Directory"
         },
         {
-            "name": "Debug Terraform Apply",
+            "name": "Debug Terraform Apply (test dir)",
             "request": "launch",
             "type": "go",
             "args": [
@@ -35,7 +48,7 @@
             }
         },
         {
-            "name": "Debug Terraform Init",
+            "name": "Debug Terraform Init (test dir)",
             "request": "launch",
             "type": "go",
             "args": [

@@ -102,3 +102,8 @@ AI_CONTEXT.md
 
 # Terraform source (mounted separately)
 terraform/
+
+# Terraform test directory (for debugging)
+terraform-test/.terraform/
+terraform-test/terraform.tfstate*
+terraform-test/*.tfplan

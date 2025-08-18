@@ -265,6 +265,21 @@
             },
             "problemMatcher": [],
             "detail": "Show git changes"
+        },
+        {
+            "label": "Init Test Directory",
+            "type": "shell",
+            "command": "mkdir -p ${workspaceFolder}/terraform-test && cd ${workspaceFolder}/terraform-test && [ -f .terraform.lock.hcl ] || ${workspaceFolder}/terraform/terraform init -input=false",
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "presentation": {
+                "reveal": "silent",
+                "panel": "shared",
+                "clear": false
+            },
+            "problemMatcher": [],
+            "detail": "Initialize terraform-test directory for debugging"
         }
     ]
 }
