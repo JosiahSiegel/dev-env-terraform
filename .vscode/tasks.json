@@ -212,7 +212,7 @@
         {
             "label": "🧪 Validate Workflow",
             "type": "shell",
-            "command": "bash ${workspaceFolder}/.devcontainer/tests/validate-terraform-workflow.sh",
+            "command": "bash ${workspaceFolder}/.devcontainer/tests/validate-inside-container.sh",
             "group": "test",
             "problemMatcher": [],
             "presentation": {
