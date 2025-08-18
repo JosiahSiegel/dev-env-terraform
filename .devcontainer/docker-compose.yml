@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   terraform-dev:
     # Use pre-built optimized image or build from multi-stage Dockerfile
@@ -47,8 +45,8 @@ services:
       - /var/run/docker.sock:/var/run/docker.sock
     
     # Overrides default command so things don't shut down after the process ends.
-    # Start Claude Agent if the script exists, otherwise just sleep
-    command: /bin/sh -c "mkdir -p /workspace/logs && (which start-claude-agent && start-claude-agent || (cd /opt/claude-agent && nohup node server.js > /workspace/logs/claude-agent.log 2>&1 &)) && sleep infinity"
+    # Start Claude Agent in background
+    command: /bin/sh -c "mkdir -p /workspace/logs && cd /opt/claude-agent && nohup node server.js > /workspace/logs/claude-agent.log 2>&1 & sleep infinity"
     
     # Expose Claude Agent ports
     ports:
