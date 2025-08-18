@@ -26,7 +26,7 @@ jobs:
       packages: write
     
     outputs:
-      image-tag: ${{ steps.meta.outputs.tags }}
+      image: ${{ fromJSON(steps.meta.outputs.json).tags[0] }}
       image-digest: ${{ steps.docker-build.outputs.digest }}
     
     steps:
@@ -68,27 +68,37 @@ jobs:
         push: true
         platforms: linux/amd64
         
+    - name: Pull image for testing
+      run: |
+        IMAGE="${{ fromJSON(steps.meta.outputs.json).tags[0] }}"
+        echo "Pulling image for testing: $IMAGE"
+        docker pull "$IMAGE"
+        
     - name: Test Go version
       run: |
-        docker run --rm ${{ steps.meta.outputs.tags }} go version | grep -q "go1.25" || \
+        IMAGE="${{ fromJSON(steps.meta.outputs.json).tags[0] }}"
+        docker run --rm "$IMAGE" go version | grep -q "go1.25" || \
           (echo "❌ Go version check failed" && exit 1)
         echo "✅ Go version check passed"
         
     - name: Test Delve installation
       run: |
-        docker run --rm ${{ steps.meta.outputs.tags }} which dlv || \
+        IMAGE="${{ fromJSON(steps.meta.outputs.json).tags[0] }}"
+        docker run --rm "$IMAGE" which dlv || \
           (echo "❌ Delve not found" && exit 1)
         echo "✅ Delve check passed"
         
     - name: Test Git configuration
       run: |
-        docker run --rm ${{ steps.meta.outputs.tags }} git config --global --get-all safe.directory | grep -q '\*' || \
+        IMAGE="${{ fromJSON(steps.meta.outputs.json).tags[0] }}"
+        docker run --rm "$IMAGE" git config --global --get-all safe.directory | grep -q '\*' || \
           (echo "❌ Git safe.directory not configured" && exit 1)
         echo "✅ Git configuration check passed"
         
     - name: Test protoc installation
       run: |
-        docker run --rm ${{ steps.meta.outputs.tags }} which protoc || \
+        IMAGE="${{ fromJSON(steps.meta.outputs.json).tags[0] }}"
+        docker run --rm "$IMAGE" which protoc || \
           (echo "❌ Protoc not found" && exit 1)
         echo "✅ Protoc check passed"
 
@@ -118,10 +128,10 @@ jobs:
       
     - name: Pull DevContainer image
       run: |
-        IMAGE_TAG="${{ needs.build-container.outputs.image-tag }}"
-        echo "Pulling image: $IMAGE_TAG"
-        docker pull "$IMAGE_TAG"
-        docker tag "$IMAGE_TAG" terraform-dev:test
+        IMAGE="${{ needs.build-container.outputs.image }}"
+        echo "Pulling image: $IMAGE"
+        docker pull "$IMAGE"
+        docker tag "$IMAGE" terraform-dev:test
         echo "✅ Image pulled and tagged successfully"
         
     - name: Test Terraform build
