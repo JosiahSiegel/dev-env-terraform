@@ -138,9 +138,8 @@ jobs:
       run: |
         docker run --rm \
           -v ${{ github.workspace }}/terraform:/workspace/terraform:ro \
-          -w /tmp \
           terraform-dev:test \
-          bash -c "cp -r /workspace/terraform/. /tmp/ && rm -rf /tmp/.git && cd /tmp && go build -o terraform . && ./terraform version" || \
+          bash -c "mkdir -p /tmp/terraform-build && cp -r /workspace/terraform/. /tmp/terraform-build/ && cd /tmp/terraform-build && rm -rf .git && go build -o terraform . && ./terraform version" || \
           (echo "❌ Terraform build failed" && exit 1)
         echo "✅ Terraform build test passed"
         
@@ -151,9 +150,8 @@ jobs:
           echo "Testing: make $cmd"
           docker run --rm \
             -v ${{ github.workspace }}/terraform:/workspace/terraform:ro \
-            -w /tmp \
             terraform-dev:test \
-            bash -c "cp -r /workspace/terraform/. /tmp/ && rm -rf /tmp/.git /tmp/terraform && cd /tmp && timeout 120 make $cmd" || \
+            bash -c "mkdir -p /tmp/terraform-test && cp -r /workspace/terraform/. /tmp/terraform-test/ && cd /tmp/terraform-test && rm -rf .git terraform && timeout 120 make $cmd" || \
             (echo "❌ make $cmd failed" && exit 1)
           echo "✅ make $cmd passed"
         done
@@ -162,9 +160,8 @@ jobs:
       run: |
         docker run --rm \
           -v ${{ github.workspace }}/terraform:/workspace/terraform:ro \
-          -w /tmp \
           terraform-dev:test \
-          bash -c "cp -r /workspace/terraform/. /tmp/ && rm -rf /tmp/.git && cd /tmp && go test -timeout=60s -count=1 ./internal/addrs" || \
+          bash -c "mkdir -p /tmp/terraform-gotest && cp -r /workspace/terraform/. /tmp/terraform-gotest/ && cd /tmp/terraform-gotest && rm -rf .git && go test -timeout=60s -count=1 ./internal/addrs" || \
           (echo "❌ Go test execution failed" && exit 1)
         echo "✅ Go test execution passed"
 
