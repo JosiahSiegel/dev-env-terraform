@@ -57,15 +57,15 @@ jobs:
           echo "needs_update=false" >> $GITHUB_OUTPUT
         fi
         
-    - name: Create issue if update needed
-      if: steps.compare.outputs.needs_update == 'true'
+    - name: Manage alignment issues
       uses: actions/github-script@v7
       with:
         script: |
           const terraform_version = '${{ steps.terraform-go-version.outputs.version }}';
           const our_version = '${{ steps.our-go-version.outputs.version }}';
+          const needs_update = '${{ steps.compare.outputs.needs_update }}' === 'true';
           
-          // Check if issue already exists
+          // Get all open terraform-alignment issues
           const issues = await github.rest.issues.listForRepo({
             owner: context.repo.owner,
             repo: context.repo.repo,
@@ -73,47 +73,105 @@ jobs:
             labels: 'terraform-alignment'
           });
           
-          const existingIssue = issues.data.find(issue => 
-            issue.title.includes(`Update Go version to ${terraform_version}`)
-          );
-          
-          if (!existingIssue) {
-            const issueBody = [
-              '## Terraform Alignment Check',
-              '',
-              `The official Terraform repository has updated to Go version **${terraform_version}**.`,
-              `Our DevContainer is currently using Go version **${our_version}**.`,
-              '',
-              '### Required Actions:',
-              `1. Update \`.devcontainer/Dockerfile\` to use \`golang:${terraform_version}\``,
-              '2. Test the DevContainer build',
-              '3. Run validation tests',
-              '4. Update documentation',
-              '',
-              '### Files to Update:',
-              '- `.devcontainer/Dockerfile`',
-              '- `README.md`',
-              '- `CLAUDE.md`',
-              '- `docs/DEVELOPMENT-WORKFLOW.md`',
-              '',
-              '### Reference:',
-              '- [Terraform .go-version](https://github.com/hashicorp/terraform/blob/main/.go-version)',
-              '',
-              '---',
-              '*This issue was automatically created by the Terraform Alignment workflow.*'
-            ].join('\n');
+          if (needs_update) {
+            // Check if issue already exists for current version
+            const existingIssue = issues.data.find(issue => 
+              issue.title.includes(`Update Go version to ${terraform_version}`)
+            );
             
-            await github.rest.issues.create({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              title: `🔄 Update Go version to ${terraform_version}`,
-              body: issueBody,
-              labels: ['terraform-alignment', 'enhancement']
-            });
+            if (!existingIssue) {
+              const issueBody = [
+                '## Terraform Alignment Check',
+                '',
+                `The official Terraform repository has updated to Go version **${terraform_version}**.`,
+                `Our DevContainer is currently using Go version **${our_version}**.`,
+                '',
+                '### Required Actions:',
+                `1. Update \`.devcontainer/Dockerfile\` to use \`golang:${terraform_version}\``,
+                '2. Test the DevContainer build',
+                '3. Run validation tests',
+                '4. Update documentation',
+                '',
+                '### Files to Update:',
+                '- `.devcontainer/Dockerfile`',
+                '- `README.md`',
+                '- `CLAUDE.md`',
+                '- `docs/DEVELOPMENT-WORKFLOW.md`',
+                '',
+                '### Reference:',
+                '- [Terraform .go-version](https://github.com/hashicorp/terraform/blob/main/.go-version)',
+                '',
+                '---',
+                '*This issue was automatically created by the Terraform Alignment workflow.*'
+              ].join('\n');
+              
+              await github.rest.issues.create({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                title: `🔄 Update Go version to ${terraform_version}`,
+                body: issueBody,
+                labels: ['terraform-alignment', 'enhancement']
+              });
+              
+              console.log(`Created issue for Go version update to ${terraform_version}`);
+            } else {
+              console.log('Issue already exists for this version update');
+            }
             
-            console.log(`Created issue for Go version update to ${terraform_version}`);
+            // Close any outdated version issues
+            const outdatedIssues = issues.data.filter(issue => 
+              issue.title.match(/Update Go version to [\d.]+/) &&
+              !issue.title.includes(`Update Go version to ${terraform_version}`)
+            );
+            
+            for (const issue of outdatedIssues) {
+              await github.rest.issues.update({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: issue.number,
+                state: 'closed',
+                state_reason: 'not_planned'
+              });
+              
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: issue.number,
+                body: `🤖 This issue has been automatically closed as outdated. The current required Go version is **${terraform_version}**.`
+              });
+              
+              console.log(`Closed outdated issue #${issue.number}: ${issue.title}`);
+            }
           } else {
-            console.log('Issue already exists for this version update');
+            // Versions match - close ALL Go version update issues
+            const versionIssues = issues.data.filter(issue => 
+              issue.title.match(/Update Go version to [\d.]+/)
+            );
+            
+            for (const issue of versionIssues) {
+              await github.rest.issues.update({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: issue.number,
+                state: 'closed',
+                state_reason: 'completed'
+              });
+              
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: issue.number,
+                body: `✅ This issue has been automatically closed. Our DevContainer now uses Go version **${our_version}** which matches Terraform's requirement.`
+              });
+              
+              console.log(`Closed resolved issue #${issue.number}: ${issue.title}`);
+            }
+            
+            if (versionIssues.length > 0) {
+              console.log(`Closed ${versionIssues.length} resolved Go version issue(s)`);
+            } else {
+              console.log('No Go version issues to close');
+            }
           }
 
   check-makefile-commands:
