@@ -42,9 +42,12 @@ Based on extensive Context7 Go Optimization Guide research, implemented advanced
 
 ## Recent Updates (2025-08-17)
 
-### Go Version Upgrade to 1.24.5
+### Go Version Upgrade to 1.25.0
 - **Dockerfile**: 
-  - Updated base image to `go:1.24-bullseye` which already includes Go 1.24.5
+  - Updated base image to `golang:bookworm` which includes Go 1.25.0
+  - This matches Terraform's upstream requirement (go.mod requires Go 1.25)
+  - Using bookworm (Debian 12) for stability instead of latest (Debian 13/trixie)
+  - Created vscode user early in base-tools stage since golang image doesn't have it
   - Removed redundant Go installation since base image has the correct version
   - Simplified build process by leveraging pre-installed Go
 - **docker-compose.yml**: Removed unnecessary `GO_VERSION` build argument

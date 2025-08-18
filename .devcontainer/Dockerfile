@@ -4,8 +4,22 @@
 # BuildKit inline cache ensures all layers are cached automatically
 
 # Stage 1: Base tools and dependencies that rarely change
-# This base image already includes Go 1.24.5
-FROM mcr.microsoft.com/devcontainers/go:1.24-bullseye AS base-tools
+# Using golang:bookworm which includes Go 1.25.0 (required by Terraform)
+# This matches Terraform's recommendation to use golang base image
+# bookworm (Debian 12) is more stable than latest (Debian 13/trixie)
+FROM golang:bookworm AS base-tools
+
+# Create vscode user early (golang image doesn't have it)
+ARG USERNAME=vscode
+ARG USER_UID=1000
+ARG USER_GID=$USER_UID
+
+RUN groupadd --gid $USER_GID $USERNAME \
+    && useradd --uid $USER_UID --gid $USER_GID -m $USERNAME \
+    && apt-get update \
+    && apt-get install -y sudo \
+    && echo $USERNAME ALL=\(root\) NOPASSWD:ALL > /etc/sudoers.d/$USERNAME \
+    && chmod 0440 /etc/sudoers.d/$USERNAME
 
 # Install system packages (rarely change)
 RUN apt-get update && export DEBIAN_FRONTEND=noninteractive \
@@ -145,14 +159,10 @@ RUN go install github.com/mfridman/tparse@v0.13.2 \
 # Stage 8: Final runtime stage
 FROM testing-tools AS runtime
 
-# Configure the existing vscode user
+# vscode user already created in base-tools stage
 ARG USERNAME=vscode
 ARG USER_UID=1000
 ARG USER_GID=$USER_UID
-
-# Ensure vscode user has sudo access
-RUN echo $USERNAME ALL=\(root\) NOPASSWD:ALL > /etc/sudoers.d/$USERNAME \
-    && chmod 0440 /etc/sudoers.d/$USERNAME
 
 # Set up Go workspace and fix home directory permissions
 USER root
