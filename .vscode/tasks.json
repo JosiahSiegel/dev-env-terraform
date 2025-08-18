@@ -1,7 +1,6 @@
 {
     "version": "2.0.0",
     "tasks": [
-        // ============== PRIMARY BUILD TASKS ==============
         {
             "label": "🔨 Build",
             "type": "shell",
@@ -38,8 +37,6 @@
             },
             "detail": "Fast build without caching"
         },
-        
-        // ============== PRIMARY TEST TASKS ==============
         {
             "label": "✅ Test",
             "type": "shell",
@@ -76,8 +73,6 @@
             },
             "detail": "Test current package only"
         },
-        
-        // ============== CODE GENERATION ==============
         {
             "label": "⚡ Generate",
             "type": "shell",
@@ -94,8 +89,6 @@
             },
             "detail": "Optimized code generation (5-10x faster)"
         },
-        
-        // ============== PROTOCOL BUFFERS ==============
         {
             "label": "🔗 Protobuf",
             "type": "shell",
@@ -110,8 +103,6 @@
             },
             "detail": "Generate protocol buffer files"
         },
-        
-        // ============== CODE QUALITY ==============
         {
             "label": "🔍 Check",
             "type": "shell",
@@ -172,8 +163,6 @@
             },
             "detail": "Run race condition tests as required by CONTRIBUTION_CHECKLIST.md"
         },
-        
-        // ============== COMPOUND WORKFLOWS ==============
         {
             "label": "🏗️ Full Build",
             "dependsOn": ["⚡ Generate", "🔨 Build"],
@@ -206,8 +195,6 @@
             },
             "detail": "Validate entire environment against official Terraform workflow"
         },
-        
-        // ============== DEBUG TASKS ==============
         {
             "label": "🐛 Debug Build",
             "type": "shell",
@@ -222,8 +209,6 @@
             },
             "detail": "Build with debug symbols"
         },
-        
-        // ============== VALIDATION & TESTING ==============
         {
             "label": "🧪 Validate Workflow",
             "type": "shell",
@@ -238,8 +223,6 @@
             },
             "detail": "Validate DevContainer alignment with official Terraform workflow"
         },
-        
-        // ============== UTILITY TASKS ==============
         {
             "label": "🧹 Clean",
             "type": "shell",
