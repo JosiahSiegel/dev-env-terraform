@@ -197,6 +197,7 @@ jobs:
         echo "our_targets=$OUR_TARGETS" >> $GITHUB_OUTPUT
         
     - name: Check for new targets
+      id: check-missing
       run: |
         TERRAFORM_TARGETS="${{ steps.targets.outputs.terraform_targets }}"
         OUR_TARGETS="${{ steps.targets.outputs.our_targets }}"
@@ -205,8 +206,121 @@ jobs:
         echo "Our referenced targets: $OUR_TARGETS"
         
         # Find targets in Terraform that we don't have
+        MISSING_TARGETS=""
         for target in $TERRAFORM_TARGETS; do
           if [[ ! " $OUR_TARGETS " =~ " $target " ]]; then
             echo "⚠️ Missing target: $target"
+            MISSING_TARGETS="$MISSING_TARGETS $target"
           fi
         done
+        
+        # Trim whitespace and output
+        MISSING_TARGETS=$(echo $MISSING_TARGETS | xargs)
+        echo "missing_targets=$MISSING_TARGETS" >> $GITHUB_OUTPUT
+        
+        if [ -n "$MISSING_TARGETS" ]; then
+          echo "has_missing=true" >> $GITHUB_OUTPUT
+        else
+          echo "has_missing=false" >> $GITHUB_OUTPUT
+        fi
+        
+    - name: Manage Makefile target issues
+      if: always()
+      uses: actions/github-script@v7
+      with:
+        script: |
+          const missing_targets = '${{ steps.check-missing.outputs.missing_targets }}';
+          const has_missing = '${{ steps.check-missing.outputs.has_missing }}' === 'true';
+          
+          // Get all open terraform-alignment issues about Makefile targets
+          const issues = await github.rest.issues.listForRepo({
+            owner: context.repo.owner,
+            repo: context.repo.repo,
+            state: 'open',
+            labels: 'terraform-alignment'
+          });
+          
+          const makefileIssues = issues.data.filter(issue => 
+            issue.title.includes('Missing Makefile targets')
+          );
+          
+          if (has_missing) {
+            // We have missing targets
+            const missingList = missing_targets.split(' ').filter(t => t);
+            
+            // Check if we need to create or update issue
+            const existingIssue = makefileIssues[0];
+            
+            const issueBody = [
+              '## Makefile Target Alignment Check',
+              '',
+              'The following Makefile targets exist in the official Terraform repository but are not referenced in our `.vscode/tasks.json`:',
+              '',
+              ...missingList.map(target => `- \`make ${target}\``),
+              '',
+              '### Required Actions:',
+              '1. Review if these targets should be added to `.vscode/tasks.json`',
+              '2. Add VS Code tasks for useful targets',
+              '3. Update documentation if needed',
+              '',
+              '### Notes:',
+              '- Not all targets may be relevant for the development workflow',
+              '- Some targets might be internal or CI-only',
+              '',
+              '### Reference:',
+              '- [Terraform Makefile](https://github.com/hashicorp/terraform/blob/main/Makefile)',
+              '',
+              '---',
+              '*This issue was automatically created by the Terraform Alignment workflow.*'
+            ].join('\n');
+            
+            if (existingIssue) {
+              // Update existing issue
+              await github.rest.issues.update({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: existingIssue.number,
+                body: issueBody
+              });
+              
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: existingIssue.number,
+                body: `🔄 Updated with current missing targets: ${missingList.join(', ')}`
+              });
+              
+              console.log(`Updated issue #${existingIssue.number} with missing targets: ${missing_targets}`);
+            } else {
+              // Create new issue
+              await github.rest.issues.create({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                title: '📋 Missing Makefile targets in VS Code tasks',
+                body: issueBody,
+                labels: ['terraform-alignment', 'enhancement']
+              });
+              
+              console.log(`Created issue for missing Makefile targets: ${missing_targets}`);
+            }
+          } else {
+            // No missing targets - close any existing issues
+            for (const issue of makefileIssues) {
+              await github.rest.issues.update({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: issue.number,
+                state: 'closed',
+                state_reason: 'completed'
+              });
+              
+              await github.rest.issues.createComment({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                issue_number: issue.number,
+                body: '✅ All Makefile targets are now covered in VS Code tasks.json!'
+              });
+              
+              console.log(`Closed resolved issue #${issue.number}: ${issue.title}`);
+            }
+          }
