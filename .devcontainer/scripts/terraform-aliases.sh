@@ -91,24 +91,83 @@ tftest-quick() {
     fi
 }
 
-alias tftest-race='cd /workspace/terraform && echo "Running race detection tests..." && go test -race -short -timeout 10m ./...'
-alias tftest-short='cd /workspace/terraform && go test -short -timeout 5m ./...'
-alias tftest-pkg='cd /workspace/terraform && go test -v -timeout 5m'
+# Test functions that preserve working directory
+tftest-race() {
+    (cd /workspace/terraform && echo "Running race detection tests..." && go test -race -short -timeout 10m ./...)
+}
 
-# Build aliases
-alias tfbuild='cd /workspace/terraform && go build -o terraform .'
-alias tfinstall='cd /workspace/terraform && go install .'
-alias tfdebug='cd /workspace/terraform && go build -gcflags="all=-N -l" -o terraform-debug .'
+tftest-short() {
+    (cd /workspace/terraform && go test -short -timeout 5m ./...)
+}
 
-# Check aliases
-alias tfcheck='cd /workspace/terraform && make fmtcheck && make vetcheck'
-alias tffmt='cd /workspace/terraform && make fmtcheck'
-alias tfvet='cd /workspace/terraform && make vetcheck'
-alias tfstatic='cd /workspace/terraform && make staticcheck'
+tftest-pkg() {
+    (cd /workspace/terraform && go test -v -timeout 5m "$@")
+}
 
-# Generate aliases
-alias tfgen='cd /workspace/terraform && make generate'
-alias tfproto='cd /workspace/terraform && make protobuf'
+# Build functions that preserve working directory
+tfbuild() {
+    echo "Building Terraform..."
+    (cd /workspace/terraform && go build -o terraform .)
+    local result=$?
+    if [ $result -eq 0 ]; then
+        echo "✅ Build successful: /workspace/terraform/terraform"
+    else
+        echo "❌ Build failed"
+    fi
+    return $result
+}
+
+tfinstall() {
+    echo "Installing Terraform..."
+    (cd /workspace/terraform && go install .)
+    local result=$?
+    if [ $result -eq 0 ]; then
+        echo "✅ Install successful"
+    else
+        echo "❌ Install failed"
+    fi
+    return $result
+}
+
+tfdebug() {
+    echo "Building Terraform with debug symbols..."
+    (cd /workspace/terraform && go build -gcflags="all=-N -l" -o terraform-debug .)
+    local result=$?
+    if [ $result -eq 0 ]; then
+        echo "✅ Debug build successful: /workspace/terraform/terraform-debug"
+    else
+        echo "❌ Debug build failed"
+    fi
+    return $result
+}
+
+# Check functions that preserve working directory
+tfcheck() {
+    (cd /workspace/terraform && make fmtcheck && make vetcheck)
+}
+
+tffmt() {
+    (cd /workspace/terraform && make fmtcheck)
+}
+
+tfvet() {
+    (cd /workspace/terraform && make vetcheck)
+}
+
+tfstatic() {
+    (cd /workspace/terraform && make staticcheck)
+}
+
+# Generate functions that preserve working directory
+tfgen() {
+    echo "Running code generation..."
+    (cd /workspace/terraform && make generate)
+}
+
+tfproto() {
+    echo "Generating protocol buffers..."
+    (cd /workspace/terraform && make protobuf)
+}
 
 # Quick navigation
 alias cdtf='cd /workspace/terraform'
@@ -157,3 +216,15 @@ export -f ensure_terraform
 export -f tftest
 export -f tftest-full
 export -f tftest-quick
+export -f tftest-race
+export -f tftest-short
+export -f tftest-pkg
+export -f tfbuild
+export -f tfinstall
+export -f tfdebug
+export -f tfcheck
+export -f tffmt
+export -f tfvet
+export -f tfstatic
+export -f tfgen
+export -f tfproto
