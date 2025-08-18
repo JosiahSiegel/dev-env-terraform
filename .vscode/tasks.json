@@ -5,9 +5,9 @@
         {
             "label": "🔨 Build",
             "type": "shell",
-            "command": "/workspace/.local/task-runner.sh build || go build -o /workspace/.artifacts/bin/terraform .",
+            "command": "go build -o terraform",
             "options": {
-                "cwd": "/workspace/terraform"
+                "cwd": "${workspaceFolder}/terraform"
             },
             "group": {
                 "kind": "build",
@@ -26,9 +26,9 @@
         {
             "label": "🚀 Quick Build",
             "type": "shell",
-            "command": "go build -o /workspace/.artifacts/bin/terraform .",
+            "command": "go build -o terraform .",
             "options": {
-                "cwd": "/workspace/terraform"
+                "cwd": "${workspaceFolder}/terraform"
             },
             "group": "build",
             "problemMatcher": ["$go"],
@@ -43,9 +43,9 @@
         {
             "label": "✅ Test",
             "type": "shell",
-            "command": "go test -v -short ./...",
+            "command": "go test ./...",
             "options": {
-                "cwd": "/workspace/terraform"
+                "cwd": "${workspaceFolder}/terraform"
             },
             "group": {
                 "kind": "test",
@@ -64,9 +64,9 @@
         {
             "label": "🧪 Test Package",
             "type": "shell",
-            "command": "go test -v ${relativeFileDirname}",
+            "command": "go test -v .",
             "options": {
-                "cwd": "/workspace/terraform"
+                "cwd": "${fileDirname}"
             },
             "group": "test",
             "problemMatcher": ["$go"],
@@ -81,9 +81,9 @@
         {
             "label": "⚡ Generate",
             "type": "shell",
-            "command": "bash /workspace/.devcontainer/scripts/fast-generate.sh",
+            "command": "make generate",
             "options": {
-                "cwd": "/workspace/terraform"
+                "cwd": "${workspaceFolder}/terraform"
             },
             "problemMatcher": [],
             "presentation": {
@@ -95,13 +95,29 @@
             "detail": "Optimized code generation (5-10x faster)"
         },
         
+        // ============== PROTOCOL BUFFERS ==============
+        {
+            "label": "🔗 Protobuf",
+            "type": "shell",
+            "command": "make protobuf",
+            "options": {
+                "cwd": "${workspaceFolder}/terraform"
+            },
+            "problemMatcher": [],
+            "presentation": {
+                "reveal": "always",
+                "panel": "shared"
+            },
+            "detail": "Generate protocol buffer files"
+        },
+        
         // ============== CODE QUALITY ==============
         {
             "label": "🔍 Check",
             "type": "shell",
-            "command": "make fmtcheck && make vetcheck",
+            "command": "make fmtcheck && make importscheck && make vetcheck && make staticcheck",
             "options": {
-                "cwd": "/workspace/terraform"
+                "cwd": "${workspaceFolder}/terraform"
             },
             "problemMatcher": ["$go"],
             "presentation": {
@@ -116,9 +132,9 @@
         {
             "label": "🔧 Fix",
             "type": "shell",
-            "command": "make fmt && make copyrightfix && echo '✅ Code fixed'",
+            "command": "go fmt ./... && make copyrightfix && echo '✅ Code fixed'",
             "options": {
-                "cwd": "/workspace/terraform"
+                "cwd": "${workspaceFolder}/terraform"
             },
             "problemMatcher": [],
             "presentation": {
@@ -126,6 +142,35 @@
                 "panel": "shared"
             },
             "detail": "Auto-fix formatting and copyright"
+        },
+        {
+            "label": "📋 Copyright Check",
+            "type": "shell",
+            "command": "make copyright",
+            "options": {
+                "cwd": "${workspaceFolder}/terraform"
+            },
+            "problemMatcher": [],
+            "presentation": {
+                "reveal": "always",
+                "panel": "shared"
+            },
+            "detail": "Check copyright headers"
+        },
+        {
+            "label": "🎯 Race Tests",
+            "type": "shell",
+            "command": "go test -race ./internal/terraform ./internal/command ./internal/states",
+            "options": {
+                "cwd": "${workspaceFolder}/terraform"
+            },
+            "group": "test",
+            "problemMatcher": ["$go"],
+            "presentation": {
+                "reveal": "always",
+                "panel": "dedicated"
+            },
+            "detail": "Run race condition tests as required by CONTRIBUTION_CHECKLIST.md"
         },
         
         // ============== COMPOUND WORKFLOWS ==============
@@ -149,14 +194,26 @@
             },
             "detail": "Run all checks for PR submission"
         },
+        {
+            "label": "🆗 Terraform Official Workflow",
+            "dependsOn": ["🧪 Validate Workflow"],
+            "group": "test",
+            "problemMatcher": [],
+            "presentation": {
+                "reveal": "always",
+                "panel": "dedicated",
+                "clear": true
+            },
+            "detail": "Validate entire environment against official Terraform workflow"
+        },
         
         // ============== DEBUG TASKS ==============
         {
             "label": "🐛 Debug Build",
             "type": "shell",
-            "command": "go build -gcflags=\"all=-N -l\" -o /workspace/.artifacts/bin/terraform-debug .",
+            "command": "go build -gcflags=\"all=-N -l\" -o terraform-debug .",
             "options": {
-                "cwd": "/workspace/terraform"
+                "cwd": "${workspaceFolder}/terraform"
             },
             "group": "build",
             "problemMatcher": ["$go"],
@@ -166,13 +223,29 @@
             "detail": "Build with debug symbols"
         },
         
+        // ============== VALIDATION & TESTING ==============
+        {
+            "label": "🧪 Validate Workflow",
+            "type": "shell",
+            "command": "bash ${workspaceFolder}/.devcontainer/tests/validate-terraform-workflow.sh",
+            "group": "test",
+            "problemMatcher": [],
+            "presentation": {
+                "reveal": "always",
+                "panel": "dedicated",
+                "clear": true,
+                "focus": true
+            },
+            "detail": "Validate DevContainer alignment with official Terraform workflow"
+        },
+        
         // ============== UTILITY TASKS ==============
         {
             "label": "🧹 Clean",
             "type": "shell",
-            "command": "go clean -cache && rm -rf /workspace/.cache/go-* /workspace/.artifacts/* && echo '✅ Cleaned'",
+            "command": "go clean -cache && echo '✅ Cleaned'",
             "options": {
-                "cwd": "/workspace/terraform"
+                "cwd": "${workspaceFolder}/terraform"
             },
             "problemMatcher": [],
             "presentation": {
@@ -186,7 +259,7 @@
             "type": "shell",
             "command": "go mod download && go mod tidy && echo '✅ Dependencies updated'",
             "options": {
-                "cwd": "/workspace/terraform"
+                "cwd": "${workspaceFolder}/terraform"
             },
             "problemMatcher": [],
             "presentation": {
@@ -200,7 +273,7 @@
             "type": "shell",
             "command": "git status && echo '' && git diff --stat",
             "options": {
-                "cwd": "/workspace/terraform"
+                "cwd": "${workspaceFolder}/terraform"
             },
             "presentation": {
                 "reveal": "always",

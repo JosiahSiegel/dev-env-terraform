@@ -44,6 +44,13 @@ for dir in /workspace/.local /workspace/.artifacts /workspace/.artifacts/bin /wo
     fi
 done
 
+# Create Go configuration directory for user
+if [ ! -d "/home/vscode/.config/go" ]; then
+    mkdir -p /home/vscode/.config/go
+    chown -R vscode:vscode /home/vscode/.config
+    chmod -R 755 /home/vscode/.config
+fi
+
 # Copy workspace gitignore to reduce VS Code file tracking noise
 if [ -f "/workspace/.devcontainer/workspace.gitignore" ] && [ ! -f "/workspace/.gitignore" ]; then
     cp /workspace/.devcontainer/workspace.gitignore /workspace/.gitignore
@@ -189,20 +196,14 @@ go install github.com/hashicorp/terraform-plugin-sdk/v2/cmd/tf-sdk-migrator@late
 
 # Create helpful aliases
 print_info "Setting up shell aliases..."
+
+# Source the terraform aliases
+if [ -f "/workspace/.devcontainer/scripts/terraform-aliases.sh" ]; then
+    echo "source /workspace/.devcontainer/scripts/terraform-aliases.sh" >> ~/.bashrc
+fi
+
+# Add additional aliases
 cat >> ~/.bashrc << 'EOF'
-
-# Terraform development aliases
-alias tf='/workspace/.artifacts/bin/terraform'
-alias tfdev='TF_LOG=DEBUG /workspace/.artifacts/bin/terraform'
-alias tftest='cd /workspace/terraform && go test'
-alias tfbuild='cd /workspace/terraform && /workspace/.local/task-runner.sh build'
-alias tfcheck='cd /workspace/terraform && make fmtcheck && make vetcheck'
-alias fast-generate='bash /workspace/.devcontainer/scripts/fast-generate.sh'
-alias tfgen='fast-generate'  # Short alias for quick access
-
-# Quick navigation
-alias cdtf='cd /workspace/terraform'
-alias cdws='cd /workspace'
 
 # Git aliases
 alias gs='git status'
@@ -210,11 +211,6 @@ alias gd='git diff'
 alias gc='git commit'
 alias gp='git push'
 alias gl='git log --oneline --graph --decorate'
-
-# Testing helpers
-alias test-unit='go test -v -race ./...'
-alias test-acc='TF_ACC=1 go test -v ./...'
-alias test-single='go test -v -run'
 
 # Workspace tools (industry standard)
 alias workflow='/workspace/.local/dev-workflow.sh'

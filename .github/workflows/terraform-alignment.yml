@@ -1,0 +1,145 @@
+name: Terraform Alignment Check
+
+on:
+  schedule:
+    # Run daily at 2 AM UTC
+    - cron: '0 2 * * *'
+  workflow_dispatch:
+    inputs:
+      force_update:
+        description: 'Force update even if no changes detected'
+        required: false
+        default: false
+        type: boolean
+
+jobs:
+  check-terraform-version:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout dev-env-terraform
+      uses: actions/checkout@v4
+      
+    - name: Get Terraform Go version
+      id: terraform-go-version
+      run: |
+        # Fetch the Go version from official Terraform repo
+        GO_VERSION=$(curl -s https://raw.githubusercontent.com/hashicorp/terraform/main/.go-version)
+        echo "version=$GO_VERSION" >> $GITHUB_OUTPUT
+        echo "Terraform uses Go version: $GO_VERSION"
+        
+    - name: Check our Go version
+      id: our-go-version
+      run: |
+        # Extract Go version from our Dockerfile
+        OUR_VERSION=$(grep -oP 'FROM golang:\K[0-9.]+' .devcontainer/Dockerfile | head -1)
+        echo "version=$OUR_VERSION" >> $GITHUB_OUTPUT
+        echo "Our DevContainer uses Go version: $OUR_VERSION"
+        
+    - name: Compare versions
+      id: compare
+      run: |
+        TERRAFORM_VERSION="${{ steps.terraform-go-version.outputs.version }}"
+        OUR_VERSION="${{ steps.our-go-version.outputs.version }}"
+        
+        if [ "$TERRAFORM_VERSION" != "$OUR_VERSION" ]; then
+          echo "⚠️ Go version mismatch detected!"
+          echo "Terraform: $TERRAFORM_VERSION"
+          echo "DevContainer: $OUR_VERSION"
+          echo "needs_update=true" >> $GITHUB_OUTPUT
+        else
+          echo "✅ Go versions match: $OUR_VERSION"
+          echo "needs_update=false" >> $GITHUB_OUTPUT
+        fi
+        
+    - name: Create issue if update needed
+      if: steps.compare.outputs.needs_update == 'true'
+      uses: actions/github-script@v7
+      with:
+        script: |
+          const terraform_version = '${{ steps.terraform-go-version.outputs.version }}';
+          const our_version = '${{ steps.our-go-version.outputs.version }}';
+          
+          // Check if issue already exists
+          const issues = await github.rest.issues.listForRepo({
+            owner: context.repo.owner,
+            repo: context.repo.repo,
+            state: 'open',
+            labels: 'terraform-alignment'
+          });
+          
+          const existingIssue = issues.data.find(issue => 
+            issue.title.includes(`Update Go version to ${terraform_version}`)
+          );
+          
+          if (!existingIssue) {
+            await github.rest.issues.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              title: `🔄 Update Go version to ${terraform_version}`,
+              body: `## Terraform Alignment Check
+              
+The official Terraform repository has updated to Go version **${terraform_version}**.
+Our DevContainer is currently using Go version **${our_version}**.
+
+### Required Actions:
+1. Update \`.devcontainer/Dockerfile\` to use \`golang:${terraform_version}\`
+2. Test the DevContainer build
+3. Run validation tests
+4. Update documentation
+
+### Files to Update:
+- \`.devcontainer/Dockerfile\`
+- \`README.md\`
+- \`CLAUDE.md\`
+- \`docs/DEVELOPMENT-WORKFLOW.md\`
+
+### Reference:
+- [Terraform .go-version](https://github.com/hashicorp/terraform/blob/main/.go-version)
+
+---
+*This issue was automatically created by the Terraform Alignment workflow.*`,
+              labels: ['terraform-alignment', 'enhancement']
+            });
+            
+            console.log(`Created issue for Go version update to ${terraform_version}`);
+          } else {
+            console.log('Issue already exists for this version update');
+          }
+
+  check-makefile-commands:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - name: Checkout dev-env-terraform
+      uses: actions/checkout@v4
+      
+    - name: Fetch Terraform Makefile
+      run: |
+        curl -s https://raw.githubusercontent.com/hashicorp/terraform/main/Makefile -o /tmp/terraform-makefile
+        
+    - name: Extract Makefile targets
+      id: targets
+      run: |
+        # Extract targets from official Makefile
+        TERRAFORM_TARGETS=$(grep -E '^[a-z-]+:' /tmp/terraform-makefile | sed 's/://' | sort | tr '\n' ' ')
+        echo "terraform_targets=$TERRAFORM_TARGETS" >> $GITHUB_OUTPUT
+        
+        # Check which targets we reference in our tasks.json
+        OUR_TARGETS=$(grep -oP 'make \K[a-z-]+' .vscode/tasks.json | sort -u | tr '\n' ' ')
+        echo "our_targets=$OUR_TARGETS" >> $GITHUB_OUTPUT
+        
+    - name: Check for new targets
+      run: |
+        TERRAFORM_TARGETS="${{ steps.targets.outputs.terraform_targets }}"
+        OUR_TARGETS="${{ steps.targets.outputs.our_targets }}"
+        
+        echo "Terraform Makefile targets: $TERRAFORM_TARGETS"
+        echo "Our referenced targets: $OUR_TARGETS"
+        
+        # Find targets in Terraform that we don't have
+        for target in $TERRAFORM_TARGETS; do
+          if [[ ! " $OUR_TARGETS " =~ " $target " ]]; then
+            echo "⚠️ Missing target: $target"
+          fi
+        done

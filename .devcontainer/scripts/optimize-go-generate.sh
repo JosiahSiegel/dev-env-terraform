@@ -41,7 +41,7 @@ export GONOSUMDB="github.com/hashicorp/*,github.com/terraform-*"  # Skip checksu
 export GOPRIVATE="github.com/hashicorp/*"  # Mark private repos
 
 # Create cache directories if they don't exist
-for dir in /workspace/.cache/go-build /workspace/.cache/go-generate /workspace/.cache/go-modcache; do
+for dir in /workspace/.cache /workspace/.cache/go-build /workspace/.cache/go-generate /workspace/.cache/go-modcache; do
     if [ ! -d "$dir" ]; then
         sudo mkdir -p "$dir"
         sudo chown -R vscode:vscode "$dir"
@@ -63,9 +63,12 @@ CHECKSUM_FILE="$GENERATED_CACHE/.checksums"
 
 # Function to calculate checksums of source files
 calculate_checksums() {
+    # Ensure cache directory exists
+    mkdir -p "$GENERATED_CACHE"
+    
     find . -name "*.go" -not -path "./vendor/*" -not -path "./.git/*" \
         -not -name "*_gen.go" -not -name "*.pb.go" \
-        -exec sha256sum {} \; | sort > "$CHECKSUM_FILE.new"
+        -exec sha256sum {} \; | sort > "$CHECKSUM_FILE.new" 2>/dev/null || touch "$CHECKSUM_FILE.new"
 }
 
 # Function to check if regeneration is needed
@@ -114,7 +117,9 @@ if needs_regeneration; then
     DURATION=$((END_TIME - START_TIME))
     
     # Update checksums after successful generation
-    mv "$CHECKSUM_FILE.new" "$CHECKSUM_FILE"
+    if [ -f "$CHECKSUM_FILE.new" ]; then
+        mv "$CHECKSUM_FILE.new" "$CHECKSUM_FILE"
+    fi
     
     print_status "Generation completed in ${DURATION} seconds"
     

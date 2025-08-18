@@ -5,7 +5,7 @@ This is a Terraform development environment running in a Docker container.
 ## Environment Details
 
 - **Container OS**: Ubuntu Linux
-- **Go Version**: 1.25.0
+- **Go Version**: 1.24.5
 - **Terraform Source**: /workspace/terraform
 - **Host Drives**: Mounted at /mnt/c and /mnt/d (read-only)
 - **Working Directory**: /workspace

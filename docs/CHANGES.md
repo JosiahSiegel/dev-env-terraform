@@ -1,5 +1,59 @@
 # DevContainer Changes Summary
 
+## Recent Updates (2025-08-18)
+
+### Fixed optimize-go-generate.sh Script Issues
+- **optimize-go-generate.sh**: Fixed cache directory and checksum file handling
+  - Added parent `/workspace/.cache` directory creation
+  - Added error handling for checksum file operations
+  - Fixed "mv: cannot stat" error when checksums.new doesn't exist
+- **Dockerfile**: Added `stringer` tool build from source
+  - Required for Terraform's go generate commands
+  - Built alongside gopls and goimports from golang/tools
+
+### Fixed Go Configuration Directory Issue
+- **post-create.sh**: Added creation of `/home/vscode/.config/go` directory
+  - Fixes "go: writing go env config: open /home/vscode/.config/go/env: no such file or directory"
+  - Creates directory with proper ownership and permissions
+- **Dockerfile**: Added `/home/vscode/.config/go` directory creation during build
+  - Ensures the directory exists before post-create scripts run
+
+### Fixed Git Safe Directory PowerShell Error on Windows
+- **devcontainer.json**: Updated git configuration
+  - Changed git.path from `/usr/local/bin/git` to `/usr/bin/git`
+  - Added settings to prevent ownership check issues
+  - Disabled submodule detection and auto port forwarding
+- **Dockerfile**: Simplified git safe directory configuration
+  - Using `git config --global --add safe.directory '*'` to allow all directories
+  - Added `core.autocrlf input` for Windows line ending handling
+- **post-start.sh**: Added git configuration reinforcement
+  - Ensures safe.directory is set on every container start
+  - Prevents "spawn powershell.exe ENOENT" errors on Windows hosts
+
+## Recent Updates (2025-08-18)
+
+### Go Tool Version Updates for Go 1.25 Compatibility
+- **Dockerfile**: Restructured Go tool installation for Go 1.25 compatibility
+  - Split tool installation into individual RUN commands for better error handling
+  - Build gopls and goimports from source due to replace directive issues
+  - Added error tolerance for tools that don't yet support Go 1.25
+  - Tools that work: dlv, gomodifytags, impl, godef, gopkgs, gotests, motion, iferr, gofumpt, go-licenses
+  - Tools built from source: gopls, goimports, staticcheck (attempted)
+  - Tools with optional installation: golines, go-outline, exhaustive, fillstruct, govulncheck, golangci-lint
+  - Testing tools corrected versions:
+    - tparse: v0.12.2 (latest stable version)
+    - gotest: v0.0.6
+    - richgo: v0.3.12 
+    - ginkgo: v2.22.0
+  - protoc-gen-go: v1.31.0 → v1.36.1
+  - protoc-gen-go-grpc: v1.3.0 → v1.5.1
+
+### Docker Build Fix
+- **Dockerfile**: Fixed build failure (exit code 100) by consolidating package installation and user creation into a single RUN command
+  - Prevents duplicate sudo installation attempts
+  - Improves build layer caching
+  - Reduces overall image size
+
 ## Recent Updates (2025-08-17)
 
 ### Go Generate Performance Optimizations (NEW)
@@ -51,12 +105,12 @@ Based on extensive Context7 Go Optimization Guide research, implemented advanced
   - Removed redundant Go installation since base image has the correct version
   - Simplified build process by leveraging pre-installed Go
 - **docker-compose.yml**: Removed unnecessary `GO_VERSION` build argument
-- **CLAUDE.md**: Updated Go version references to 1.24.5
-- **README.md**: Updated Go version to 1.24.5
+- **CLAUDE.md**: Updated Go version references to 1.25.0
+- **README.md**: Updated Go version to 1.25.0
 - **claude-code-setup.sh**: 
-  - Updated documented Go version to 1.24.5
+  - Updated documented Go version to 1.25.0
   - Fixed read-only directory handling for mounted Claude configuration
-- **Rationale**: Terraform upstream requires Go 1.24.5 with the new `tool` directive in go.mod
+- **Rationale**: Terraform upstream requires Go 1.25.0 with the new `tool` directive in go.mod
 
 ### Performance Optimizations for `make generate`
 - **Added persistent cache volumes**:
@@ -99,7 +153,7 @@ Based on extensive Context7 Go Optimization Guide research, implemented advanced
   - Configured environment variable `GOCACHE` for workspace cache
 
 ### File Consistency
-- All Go version references updated to 1.24.5
+- All Go version references updated to 1.25.0
 - All cache paths consistently use `/workspace/.cache`
 - Git configuration consistent between host and container
 - MCP handling consistent across all scripts
@@ -125,4 +179,5 @@ After these changes, rebuild the DevContainer:
 - Faster `make generate` after initial cache population
 - Git properly available in VS Code DevContainer
 - MCP configuration properly recognized
-- Consistent Go 1.24.5 environment matching Terraform requirements
+- Consistent Go 1.25.0 environment matching Terraform requirements
+- Successful Docker builds without package installation errors

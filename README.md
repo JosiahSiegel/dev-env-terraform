@@ -1,16 +1,16 @@
-# Terraform Development Environment
+# Terraform Development Environment (DevContainer)
 
-A comprehensive DevContainer setup for Terraform Core development, providing all necessary tools, dependencies, and services for building, testing, and debugging Terraform.
+A fully configured development container for contributing to [Terraform Core](https://github.com/hashicorp/terraform), aligned with the official development workflow from the Terraform repository.
 
-## Features
+## ✅ Features
 
-- **Go 1.24.5** development environment (matching Terraform's upstream requirements)
-- **Multi-stage optimized Docker build** for fast rebuilds with caching
-- **Pre-installed Terraform** and HashiCorp tools
+- **Go 1.25** - Matches Terraform's `.go-version` requirement
+- **Official Build Tools** - All Makefile commands from Terraform repo
+- **Debugging** - Delve debugger pre-configured with VS Code
+- **Testing** - Unit tests, race detection, acceptance tests
+- **PR Requirements** - All checks from `CONTRIBUTION_CHECKLIST.md`
 - **Cloud provider CLIs** (AWS, Azure, GCP)
 - **Testing infrastructure** (LocalStack, Azurite, PostgreSQL, Consul, MinIO)
-- **Development tools** (protoc, Go tools, linters, formatters)
-- **VS Code integration** with debugging configurations
 - **Docker-in-Docker** support for provider testing
 
 ## Prerequisites

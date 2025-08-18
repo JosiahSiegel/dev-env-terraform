@@ -14,14 +14,7 @@ ARG USERNAME=vscode
 ARG USER_UID=1000
 ARG USER_GID=$USER_UID
 
-RUN groupadd --gid $USER_GID $USERNAME \
-    && useradd --uid $USER_UID --gid $USER_GID -m $USERNAME \
-    && apt-get update \
-    && apt-get install -y sudo \
-    && echo $USERNAME ALL=\(root\) NOPASSWD:ALL > /etc/sudoers.d/$USERNAME \
-    && chmod 0440 /etc/sudoers.d/$USERNAME
-
-# Install system packages (rarely change)
+# Install system packages and create user in one layer
 RUN apt-get update && export DEBIAN_FRONTEND=noninteractive \
     && apt-get -y install --no-install-recommends \
         build-essential \
@@ -33,7 +26,7 @@ RUN apt-get update && export DEBIAN_FRONTEND=noninteractive \
         less \
         lsb-release \
         make \
-        netcat \
+        netcat-traditional \
         openssh-client \
         pkg-config \
         python3-pip \
@@ -53,38 +46,68 @@ RUN apt-get update && export DEBIAN_FRONTEND=noninteractive \
         htop \
         tmux \
         protobuf-compiler \
-    && apt-get clean -y && rm -rf /var/lib/apt/lists/*
+    && apt-get clean -y && rm -rf /var/lib/apt/lists/* \
+    && groupadd --gid $USER_GID $USERNAME \
+    && useradd --uid $USER_UID --gid $USER_GID -m $USERNAME \
+    && echo $USERNAME ALL=\(root\) NOPASSWD:ALL > /etc/sudoers.d/$USERNAME \
+    && chmod 0440 /etc/sudoers.d/$USERNAME
 
 # Stage 2: Go tools (change occasionally)
 FROM base-tools AS go-tools
 
-# Install Go development tools with specific versions
-# Pin versions for reproducibility
-RUN go install golang.org/x/tools/gopls@v0.16.2 \
-    && go install github.com/go-delve/delve/cmd/dlv@v1.22.0 \
-    && go install github.com/golangci/golangci-lint/cmd/golangci-lint@v1.55.2 \
-    && go install golang.org/x/tools/cmd/goimports@latest \
-    && go install github.com/fatih/gomodifytags@v1.16.0 \
-    && go install github.com/josharian/impl@v1.2.0 \
-    && go install github.com/davidrjenni/reftools/cmd/fillstruct@latest \
-    && go install github.com/rogpeppe/godef@v1.1.2 \
-    && go install github.com/ramya-rao-a/go-outline@v0.0.0-20210608161538-9736a4bde949 \
-    && go install github.com/uudashr/gopkgs/v2/cmd/gopkgs@v2.1.2 \
-    && go install github.com/cweill/gotests/gotests@v1.6.0 \
-    && go install github.com/fatih/motion@v1.2.0 \
-    && go install github.com/koron/iferr@v0.0.0-20180615142939-bb332a3b1d91 \
-    && go install honnef.co/go/tools/cmd/staticcheck@v0.4.6 \
-    && go install github.com/nishanths/exhaustive/cmd/exhaustive@v0.12.0 \
-    && go install github.com/segmentio/golines@v0.11.0 \
-    && go install mvdan.cc/gofumpt@v0.5.0 \
-    && go install github.com/google/go-licenses@v1.6.0 \
-    && go install golang.org/x/vuln/cmd/govulncheck@latest
+# Install Go development tools
+# Installing each tool separately to handle Go 1.25 compatibility issues
+# Some tools that depend on older golang.org/x/tools will be skipped
+
+# Essential tools that work with Go 1.25
+RUN go install github.com/go-delve/delve/cmd/dlv@v1.24.0
+RUN go install github.com/fatih/gomodifytags@v1.17.0
+RUN go install github.com/josharian/impl@v1.4.0  
+RUN go install github.com/rogpeppe/godef@v1.1.2
+RUN go install github.com/uudashr/gopkgs/v2/cmd/gopkgs@v2.1.2
+RUN go install github.com/cweill/gotests/gotests@v1.6.0
+RUN go install github.com/fatih/motion@v1.2.0
+RUN go install github.com/koron/iferr@v0.0.0-20180615142939-bb332a3b1d91
+RUN go install mvdan.cc/gofumpt@v0.7.0
+RUN go install github.com/google/go-licenses@v1.6.0
+
+# Tools that depend on golang.org/x/tools and may fail with Go 1.25
+RUN go install github.com/segmentio/golines@master || echo "golines failed to install"
+
+# Tools that may have issues - install with error tolerance
+RUN go install github.com/ramya-rao-a/go-outline@v0.0.0-20210608161538-9736a4bde949 || echo "go-outline failed to install"
+RUN go install github.com/nishanths/exhaustive/cmd/exhaustive@master || echo "exhaustive failed to install"
+RUN go install github.com/davidrjenni/reftools/cmd/fillstruct@master || echo "fillstruct failed to install"
+
+# Build gopls, goimports and stringer from source for Go 1.25 support
+# Clone and build instead of using go install due to replace directives
+RUN git clone https://github.com/golang/tools.git /tmp/tools \
+    && cd /tmp/tools/gopls \
+    && go build -o /go/bin/gopls . \
+    && cd /tmp/tools/cmd/goimports \
+    && go build -o /go/bin/goimports . \
+    && cd /tmp/tools/cmd/stringer \
+    && go build -o /go/bin/stringer . \
+    && rm -rf /tmp/tools
+
+# Install govulncheck (may fail with Go 1.25)
+RUN go install golang.org/x/vuln/cmd/govulncheck@v1.1.3 || echo "govulncheck failed to install"
+
+# Build staticcheck from source for Go 1.25 support (may fail)
+RUN git clone https://github.com/dominikh/go-tools.git /tmp/go-tools \
+    && cd /tmp/go-tools/cmd/staticcheck \
+    && go build -o /go/bin/staticcheck . \
+    && rm -rf /tmp/go-tools \
+    || echo "staticcheck failed to build"
+
+# Install golangci-lint (may fail with Go 1.25)
+RUN go install github.com/golangci/golangci-lint/cmd/golangci-lint@v1.62.2 || echo "golangci-lint failed to install"
 
 # Stage 3: Protocol buffer and gRPC tools
 FROM go-tools AS protobuf-tools
 
-RUN go install google.golang.org/protobuf/cmd/protoc-gen-go@v1.31.0 \
-    && go install google.golang.org/grpc/cmd/protoc-gen-go-grpc@v1.3.0
+RUN go install google.golang.org/protobuf/cmd/protoc-gen-go@v1.36.1 \
+    && go install google.golang.org/grpc/cmd/protoc-gen-go-grpc@v1.5.1
 
 # Stage 4: Terraform specific tools
 FROM protobuf-tools AS terraform-tools
@@ -151,10 +174,11 @@ RUN wget -O- https://apt.releases.hashicorp.com/gpg | gpg --dearmor -o /usr/shar
 # Stage 7: Testing tools
 FROM hashicorp-tools AS testing-tools
 
-RUN go install github.com/mfridman/tparse@v0.13.2 \
-    && go install github.com/rakyll/gotest@v0.0.6 \
-    && go install github.com/kyoh86/richgo@v0.3.12 \
-    && go install github.com/onsi/ginkgo/v2/ginkgo@v2.13.2
+# Install testing tools compatible with Go 1.25
+RUN go install github.com/mfridman/tparse@v0.12.2 || echo "tparse failed to install"
+RUN go install github.com/rakyll/gotest@v0.0.6 || echo "gotest failed to install"
+RUN go install github.com/kyoh86/richgo@v0.3.12 || echo "richgo failed to install"
+RUN go install github.com/onsi/ginkgo/v2/ginkgo@v2.22.0 || echo "ginkgo failed to install"
 
 # Stage 8: Final runtime stage
 FROM testing-tools AS runtime
@@ -175,6 +199,7 @@ RUN mkdir -p /go/pkg /go/bin /go/src /go/cache && \
     mkdir -p /home/$USERNAME/.vscode-server/extensions && \
     mkdir -p /home/$USERNAME/.vscode-server/logs && \
     mkdir -p /home/$USERNAME/.vscode-server/data/User && \
+    mkdir -p /home/$USERNAME/.config/go && \
     touch /home/$USERNAME/.vscode-server/data/Machine/.writeMachineSettingsMarker && \
     touch /home/$USERNAME/.vscode-server/data/Machine/.writeMachineMCPConfigMarker && \
     chown -R $USERNAME:$USERNAME /home/$USERNAME && \
@@ -214,10 +239,10 @@ RUN which git && git --version
 USER $USERNAME
 
 # Configure Git safe directories for mounted repositories
-RUN git config --global --add safe.directory /workspace/terraform \
-    && git config --global --add safe.directory /workspace \
-    && git config --global --add safe.directory /workspace/dev-env-terraform \
-    && git config --global --add safe.directory '*'
+# Using '*' to allow all directories avoids ownership check issues
+RUN git config --global --add safe.directory '*' \
+    && git config --global init.defaultBranch main \
+    && git config --global core.autocrlf input
 
 # Set working directory (will be created when volume is mounted)
 WORKDIR /workspace

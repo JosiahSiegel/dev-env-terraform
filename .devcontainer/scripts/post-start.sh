@@ -6,10 +6,19 @@ export PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/l
 
 echo "🔄 Running post-start setup..."
 
+# Source terraform aliases if they exist
+if [ -f "/workspace/.devcontainer/scripts/terraform-aliases.sh" ]; then
+    source /workspace/.devcontainer/scripts/terraform-aliases.sh
+fi
+
 # Fix Git availability for VS Code
 if [ -f /workspace/.devcontainer/scripts/fix-git.sh ]; then
     /bin/bash /workspace/.devcontainer/scripts/fix-git.sh
 fi
+
+# Ensure git safe directories are configured (prevents ownership check errors on Windows)
+git config --global --add safe.directory '*' 2>/dev/null || true
+git config --global core.autocrlf input 2>/dev/null || true
 
 # Fix permissions for vscode user home directory
 if [ -d "/home/vscode" ]; then

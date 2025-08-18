@@ -2,97 +2,152 @@
     "version": "0.2.0",
     "configurations": [
         {
-            "name": "Debug Terraform CLI",
-            "type": "go",
+            "name": "Run Terraform in debug mode",
             "request": "launch",
-            "mode": "debug",
-            "program": "${workspaceFolder}/terraform/main.go",
+            "type": "go",
             "args": [
+                "-chdir=${workspaceFolder}/terraform-test",
                 "plan"
             ],
-            "cwd": "${workspaceFolder}/terraform/test-fixtures",
+            "mode": "debug",
+            "program": "${workspaceFolder}/terraform",
+            "console": "integratedTerminal",
+            "showLog": false,
             "env": {
-                "TF_LOG": "DEBUG",
-                "TF_LOG_PATH": "${workspaceFolder}/logs/terraform-debug.log"
-            },
-            "showLog": true,
-            "trace": "verbose"
+                "TF_LOG": "DEBUG"
+            }
         },
         {
             "name": "Debug Terraform Apply",
-            "type": "go",
             "request": "launch",
-            "mode": "debug",
-            "program": "${workspaceFolder}/terraform/main.go",
+            "type": "go",
             "args": [
+                "-chdir=${workspaceFolder}/terraform-test",
                 "apply",
                 "-auto-approve"
             ],
-            "cwd": "${workspaceFolder}/terraform/test-fixtures",
+            "mode": "debug",
+            "program": "${workspaceFolder}/terraform",
+            "console": "integratedTerminal",
+            "showLog": false,
             "env": {
                 "TF_LOG": "DEBUG"
             }
         },
         {
             "name": "Debug Terraform Init",
-            "type": "go",
             "request": "launch",
-            "mode": "debug",
-            "program": "${workspaceFolder}/terraform/main.go",
+            "type": "go",
             "args": [
+                "-chdir=${workspaceFolder}/terraform-test",
                 "init"
             ],
-            "cwd": "${workspaceFolder}/terraform/test-fixtures",
+            "mode": "debug",
+            "program": "${workspaceFolder}/terraform",
+            "console": "integratedTerminal",
+            "showLog": false,
             "env": {
                 "TF_LOG": "TRACE"
             }
         },
         {
-            "name": "Debug Current Test",
-            "type": "go",
+            "name": "Run selected test",
             "request": "launch",
+            "type": "go",
+            "args": [
+                "-test.v",
+                "-test.run",
+                "^${selectedText}$"
+            ],
+            "mode": "auto",
+            "program": "${fileDirname}",
+            "showLog": true,
+            "env": {
+                "TF_ACC": "",
+                "TF_LOG": ""
+            }
+        },
+        {
+            "name": "Debug Test Package",
+            "request": "launch",
+            "type": "go",
             "mode": "test",
             "program": "${fileDirname}",
             "args": [
-                "-test.run",
-                "${selectedText}"
+                "-test.v"
             ],
             "env": {
-                "TF_ACC": "1",
-                "TF_LOG": "DEBUG"
+                "TF_LOG": ""
             }
         },
         {
-            "name": "Debug All Tests in Package",
-            "type": "go",
+            "name": "Debug Core Tests (Race)",
             "request": "launch",
+            "type": "go",
             "mode": "test",
-            "program": "${fileDirname}",
+            "program": "${workspaceFolder}/terraform/internal/terraform",
+            "args": [
+                "-test.v",
+                "-race"
+            ],
             "env": {
-                "TF_LOG": "DEBUG"
+                "TF_LOG": ""
             }
         },
         {
-            "name": "Debug E2E Tests",
-            "type": "go",
+            "name": "Debug Command Tests (Race)",
             "request": "launch",
+            "type": "go",
             "mode": "test",
-            "program": "${workspaceFolder}/terraform/internal/command/e2etest",
+            "program": "${workspaceFolder}/terraform/internal/command",
+            "args": [
+                "-test.v",
+                "-race"
+            ],
+            "env": {
+                "TF_LOG": ""
+            }
+        },
+        {
+            "name": "Debug States Tests (Race)",
+            "request": "launch",
+            "type": "go",
+            "mode": "test",
+            "program": "${workspaceFolder}/terraform/internal/states",
+            "args": [
+                "-test.v",
+                "-race"
+            ],
+            "env": {
+                "TF_LOG": ""
+            }
+        },
+        {
+            "name": "Debug E2E Cloud Tests",
+            "request": "launch",
+            "type": "go",
+            "mode": "test",
+            "program": "${workspaceFolder}/terraform/internal/cloud/e2e",
             "args": [
                 "-test.v",
                 "-test.timeout=30m"
             ],
             "env": {
                 "TF_ACC": "1",
-                "TF_LOG": "INFO"
+                "TF_LOG": "INFO",
+                "TFE_TOKEN": "${env:TFE_TOKEN}",
+                "TFE_HOSTNAME": "${env:TFE_HOSTNAME}"
             }
         },
         {
-            "name": "Attach to Process",
+            "name": "Connect to dlv server",
             "type": "go",
+            "debugAdapter": "dlv-dap",
             "request": "attach",
-            "mode": "local",
-            "processId": "${command:pickProcess}"
+            "mode": "remote",
+            "remotePath": "${workspaceFolder}/terraform",
+            "port": 2345,
+            "host": "127.0.0.1"
         }
     ]
 }
