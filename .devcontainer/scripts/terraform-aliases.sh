@@ -34,7 +34,21 @@ alias tftrace='TF_LOG=TRACE $(ensure_terraform)'
 tftest() {
     cd /workspace/terraform
     echo "Running short tests (use tftest-full for complete suite)..."
-    if go test -short -timeout 10m ./... 2>&1; then
+    
+    # Skip tests that fail on Windows-mounted filesystems
+    local skip_pattern=""
+    if mount | grep -q "/workspace.*9p\|/workspace.*cifs\|/workspace.*drvfs" || \
+       ! (touch /workspace/.chmod_test_$$ 2>/dev/null && chmod 000 /workspace/.chmod_test_$$ 2>/dev/null && rm -f /workspace/.chmod_test_$$ 2>/dev/null); then
+        echo "⚠️  Detected Windows filesystem - skipping permission-based tests"
+        skip_pattern="TestFileExists"
+    fi
+    
+    local test_cmd="go test -short -timeout 10m"
+    if [ -n "$skip_pattern" ]; then
+        test_cmd="$test_cmd -skip $skip_pattern"
+    fi
+    
+    if $test_cmd ./... 2>&1; then
         echo "✅ Tests completed successfully!"
         return 0
     else
