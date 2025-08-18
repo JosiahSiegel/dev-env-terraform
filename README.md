@@ -4,9 +4,9 @@ A fully configured development container for contributing to [Terraform Core](ht
 
 ## ✅ Features
 
-- **Go 1.25** - Matches Terraform's `.go-version` requirement
+- **Go 1.25** - Matches Terraform's latest `.go-version` requirement
 - **Official Build Tools** - All Makefile commands from Terraform repo
-- **Debugging** - Delve debugger pre-configured with VS Code
+- **Debugging** - Delve v1.25.1 debugger pre-configured with VS Code (Go 1.25 compatible)
 - **Testing** - Unit tests, race detection, acceptance tests
 - **PR Requirements** - All checks from `CONTRIBUTION_CHECKLIST.md`
 - **Cloud provider CLIs** (AWS, Azure, GCP)
@@ -135,19 +135,24 @@ make syncdeps
 
 ### Available Debug Configurations
 
-1. **Debug Terraform CLI** - Debug `terraform plan` command
-2. **Debug Terraform Apply** - Debug `terraform apply` command
-3. **Debug Terraform Init** - Debug `terraform init` command
-4. **Debug Current Test** - Debug the test under cursor
-5. **Debug All Tests in Package** - Debug all tests in current package
-6. **Debug E2E Tests** - Debug end-to-end tests
+1. **Debug Terraform Version** - Simple test that runs `terraform version` (no setup needed)
+2. **Debug Terraform Plan (test dir)** - Debug `terraform plan` command with test configuration
+3. **Debug Terraform Apply (test dir)** - Debug `terraform apply` command
+4. **Debug Terraform Init (test dir)** - Debug `terraform init` command
+5. **Run selected test** - Debug the test under cursor
+6. **Debug Test Package** - Debug all tests in current package
+7. **Debug Core/Command/States Tests (Race)** - Debug with race detection
+8. **Debug E2E Cloud Tests** - Debug end-to-end tests
+9. **Connect to dlv server** - Attach to remote debugger
 
 ### How to Debug
 
 1. Set breakpoints in the code
 2. Press `F5` or go to Run → Start Debugging
-3. Select the appropriate configuration
+3. Select the appropriate configuration (start with "Debug Terraform Version" for testing)
 4. The debugger will stop at breakpoints
+
+**Note:** The `terraform-test` directory is automatically initialized for debugging configurations that need it.
 
 ## Testing Services
 
@@ -200,7 +205,9 @@ The environment includes several aliases for common tasks:
 - `tfdev` - Run Terraform with DEBUG logging
 - `tfbuild` - Rebuild Terraform (cached)
 - `tfcheck` - Run format and vet checks
-- `tftest` - Run tests
+- `tftest` - Run short tests (10m timeout, skips Windows filesystem issues)
+- `tftest-quick` - Run core tests only (2m timeout)
+- `tftest-full` - Run ALL tests (30+ minutes)
 - `tfhelp` - Show all available commands
 - `cdtf` - Navigate to Terraform source
 - `test-unit` - Run unit tests with race detection
@@ -227,7 +234,7 @@ Key environment variables are pre-configured:
 - Try rebuilding: "Dev Containers: Rebuild Container"
 
 ### Build fails
-- Check Go version: `go version` (should be 1.24.5)
+- Check Go version: `go version` (should be 1.25.x)
 - Clear module cache: `go clean -modcache`
 - Re-download dependencies: `go mod download`
 
@@ -340,7 +347,7 @@ After starting the DevContainer, verify:
 
 - [ ] Go environment is correct:
   ```bash
-  go version  # Should be 1.24.5
+  go version  # Should be 1.25.x
   go env GOPATH  # Should be /go
   ```
 
