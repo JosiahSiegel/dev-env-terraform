@@ -36,7 +36,8 @@ jobs:
       id: our-go-version
       run: |
         # Extract Go version from our Dockerfile
-        OUR_VERSION=$(grep -oP 'FROM golang:\K[0-9.]+' .devcontainer/Dockerfile | head -1)
+        # Matches patterns like golang:1.25-bookworm or golang:1.25
+        OUR_VERSION=$(grep -oP 'FROM golang:\K[0-9.]+(?=-|$)' .devcontainer/Dockerfile | head -1)
         echo "version=$OUR_VERSION" >> $GITHUB_OUTPUT
         echo "Our DevContainer uses Go version: $OUR_VERSION"
         

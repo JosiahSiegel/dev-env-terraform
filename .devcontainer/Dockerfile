@@ -4,10 +4,10 @@
 # BuildKit inline cache ensures all layers are cached automatically
 
 # Stage 1: Base tools and dependencies that rarely change
-# Using golang:bookworm which includes Go 1.25.0 (required by Terraform)
+# Using golang:1.25-bookworm for Go 1.25.0 (required by Terraform)
 # This matches Terraform's recommendation to use golang base image
 # bookworm (Debian 12) is more stable than latest (Debian 13/trixie)
-FROM golang:bookworm AS base-tools
+FROM golang:1.25-bookworm AS base-tools
 
 # Create vscode user early (golang image doesn't have it)
 ARG USERNAME=vscode
