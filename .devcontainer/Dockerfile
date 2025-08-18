@@ -227,6 +227,41 @@ USER root
 # Set the default shell to bash
 ENV SHELL=/bin/bash
 
+# Install Node.js for Claude Agent
+RUN curl -fsSL https://deb.nodesource.com/setup_20.x | bash - \
+    && apt-get install -y nodejs \
+    && npm install -g pm2
+
+# Copy and install Claude Agent
+COPY claude-agent /opt/claude-agent
+RUN cd /opt/claude-agent && npm install --production \
+    && chmod +x /opt/claude-agent/server.js \
+    && chown -R $USERNAME:$USERNAME /opt/claude-agent
+
+# Create systemd-style service for Claude Agent (works with s6-overlay or supervisor)
+RUN mkdir -p /etc/services.d/claude-agent \
+    && echo '#!/bin/bash\ncd /opt/claude-agent\nexec su-exec vscode node server.js' > /etc/services.d/claude-agent/run \
+    && chmod +x /etc/services.d/claude-agent/run
+
+# Create startup script for agent
+RUN cat > /usr/local/bin/start-claude-agent << 'EOF' && chmod +x /usr/local/bin/start-claude-agent
+#!/bin/bash
+# Start Claude Agent in background
+if ! pgrep -f "node.*claude-agent" > /dev/null; then
+    echo "Starting Claude Agent..."
+    # Use workspace logs directory which is writable by vscode user
+    mkdir -p /workspace/logs
+    cd /opt/claude-agent && nohup node server.js > /workspace/logs/claude-agent.log 2>&1 &
+    sleep 3
+    if curl -s http://localhost:3000/health > /dev/null; then
+        echo "✅ Claude Agent started successfully"
+    else
+        echo "⚠️ Claude Agent may not have started properly"
+        echo "Check logs at: /workspace/logs/claude-agent.log"
+    fi
+fi
+EOF
+
 # Clean up
 RUN apt-get autoremove -y \
     && apt-get clean -y \

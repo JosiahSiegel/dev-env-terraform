@@ -326,6 +326,13 @@ if [ -f "/workspace/.devcontainer/claude-code-setup.sh" ]; then
     print_status "Claude Code integration configured"
 fi
 
+# Start Claude Agent and check MCP Bridge installation
+if [ -f "/workspace/.devcontainer/scripts/auto-install-bridge.sh" ]; then
+    print_info "Starting Claude Agent and checking MCP Bridge..."
+    # Don't try to chmod mounted files, just run with bash
+    /bin/bash /workspace/.devcontainer/scripts/auto-install-bridge.sh
+fi
+
 # Set up Terraform subagents
 if [ -f "/workspace/.devcontainer/scripts/subagent-loader.sh" ]; then
     print_info "Installing Terraform development subagents..."

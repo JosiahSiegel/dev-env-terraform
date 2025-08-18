@@ -278,27 +278,57 @@ To improve this development environment:
 - [Building Terraform](https://github.com/hashicorp/terraform/blob/main/BUILDING.md)
 - [Dev Containers Documentation](https://containers.dev/)
 
-## Claude Code Integration
+## 🤖 Claude Code Integration
 
-This development environment is configured to work seamlessly with Claude Code installed on your host machine.
+This DevContainer features **automatic Claude Code integration** with full container control!
 
-### Quick Start
-```bash
-# Start Claude Code on your host with workspace access
-claude --add-dir C:/repos/terraform --add-dir C:/repos/dev-env-terraform
-```
+### 🚀 Automatic Setup
 
-The environment automatically:
-- Mounts host drives for file access (`/mnt/c`, `/mnt/d`)
-- Includes MCP servers (GitHub, Context7) from your host configuration
-- Provides helper commands and VS Code integration
+1. **Rebuild the container** - Everything starts automatically:
+   ```bash
+   docker-compose -f .devcontainer/docker-compose.yml up -d --build
+   ```
 
-See `CLAUDE_CODE_SETUP.md` for detailed setup and usage instructions.
-See `CLAUDE.md` for comprehensive development guidance.
+2. **One-time host setup** - When you see the prompt, run:
+   ```powershell
+   # Windows (PowerShell)
+   powershell -ExecutionPolicy Bypass -File .\scripts\install-claude-bridge.ps1
+   
+   # Linux/Mac
+   bash ./scripts/install-claude-bridge.sh
+   ```
+
+3. **Restart Claude Code** - The bridge is now active!
+
+### ✨ Available Tools
+
+Once set up, Claude has these tools:
+- `container_exec` - Execute any command in the container
+- `terraform_build` - Build Terraform with options
+- `terraform_test` - Run tests (quick, race, patterns)
+- `container_status` - Check environment status
+- `checkpoint_create` - Save development state
+- `checkpoint_restore` - Restore previous state
+
+### 🔄 How It Works
+
+- **Claude Agent**: Runs automatically in container on port 3000
+- **MCP Bridge**: Installed on host, connects Claude to container
+- **Full Control**: Claude can build, test, debug, and manage state
+
+[Detailed Setup](docs/CLAUDE_BRIDGE_README.md) | [Architecture](docs/CLAUDE_OPTIMAL_INTEGRATION.md)
 
 ## Contributing to HashiCorp Terraform
 
 This environment is fully configured for contributing to upstream Terraform. 
+
+### 🤖 Claude-Assisted Development
+With the Container Bridge installed, Claude can:
+- Build and test your changes
+- Run quality checks before commits
+- Execute debugging sessions
+- Manage git operations
+- Create checkpoints before major changes
 
 ### Quick Contribution Workflow
 

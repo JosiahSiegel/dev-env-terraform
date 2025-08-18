@@ -68,6 +68,21 @@ echo "  Working directory: /workspace"
 echo "  Go modules: /go/pkg/mod"
 echo "  Logs directory: /workspace/logs"
 
+# Start Claude Agent if not running
+if ! pgrep -f "node.*claude-agent" > /dev/null; then
+    print_info "Starting Claude Agent..."
+    start-claude-agent
+else
+    print_status "Claude Agent is already running"
+fi
+
+# Check Claude Agent health
+if curl -s http://localhost:3000/health > /dev/null 2>&1; then
+    print_status "Claude Agent is healthy on port 3000"
+else
+    print_info "Claude Agent may not be responding properly"
+fi
+
 # Check Git status if in a repo
 if [ -d "/workspace/terraform/.git" ]; then
     cd /workspace/terraform

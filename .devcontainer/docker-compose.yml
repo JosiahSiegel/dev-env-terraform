@@ -47,7 +47,13 @@ services:
       - /var/run/docker.sock:/var/run/docker.sock
     
     # Overrides default command so things don't shut down after the process ends.
-    command: sleep infinity
+    # Start Claude Agent if the script exists, otherwise just sleep
+    command: /bin/sh -c "mkdir -p /workspace/logs && (which start-claude-agent && start-claude-agent || (cd /opt/claude-agent && nohup node server.js > /workspace/logs/claude-agent.log 2>&1 &)) && sleep infinity"
+    
+    # Expose Claude Agent ports
+    ports:
+      - "3000:3000"  # Claude Agent HTTP API
+      - "3002:3002"  # Claude Agent WebSocket
     
     # Network mode for the container
     network_mode: bridge
