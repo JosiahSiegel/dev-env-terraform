@@ -185,33 +185,13 @@ EOF
 
 sudo chmod +x /usr/local/bin/claude-in-container
 
-# Create MCP configuration file for project
-print_info "Creating MCP configuration..."
-cat > /workspace/.mcp.json << 'EOF'
-{
-  "mcpServers": {
-    "terraform-helper": {
-      "command": "node",
-      "args": ["/workspace/.devcontainer/mcp-servers/terraform-helper.js"],
-      "env": {
-        "TERRAFORM_PATH": "/workspace/terraform",
-        "TERRAFORM_BIN": "/workspace/.artifacts/bin/terraform"
-      }
-    }
-  }
-}
-EOF
+# MCP configuration is now managed by the host-side setup script
+# The .mcp.json file should be created on the host, not in the container
+print_info "MCP configuration should be set up on the host using scripts/setup-mcp-bridge.sh"
 
-# Create a simple MCP server for Terraform operations
-mkdir -p /workspace/.devcontainer/mcp-servers
-cat > /workspace/.devcontainer/mcp-servers/terraform-helper.js << 'EOF'
-// Simple MCP server for Terraform development tasks
-const { spawn } = require('child_process');
-
-// This is a placeholder for a custom MCP server
-// You can extend this to provide Terraform-specific tools to Claude Code
-console.log("Terraform MCP Helper Server - Ready");
-EOF
+# MCP server files are managed on the host side
+# The terraform-helper.js is already set up properly
+print_info "MCP server files are managed in .devcontainer/mcp-servers/"
 
 # Set up environment variables for Claude Code
 print_info "Setting up environment variables..."
