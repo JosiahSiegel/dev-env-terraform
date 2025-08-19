@@ -1,0 +1,34 @@
+#!/bin/bash
+# Pre-commit hook for Terraform contribution requirements
+
+echo "Running pre-commit checks..."
+
+# Run format check
+echo "Checking code formatting..."
+if ! make -C /workspace/terraform fmtcheck 2>/dev/null; then
+    echo "❌ Format check failed. Run 'make fmt' to fix."
+    exit 1
+fi
+
+# Run imports check
+echo "Checking import statements..."
+if ! make -C /workspace/terraform importscheck 2>/dev/null; then
+    echo "❌ Import check failed. Run 'make fmt' to fix."
+    exit 1
+fi
+
+# Run vet check
+echo "Running go vet..."
+if ! make -C /workspace/terraform vetcheck 2>/dev/null; then
+    echo "❌ Vet check failed. Fix the issues reported by go vet."
+    exit 1
+fi
+
+# Check for generated files
+echo "Checking generated files..."
+cd /workspace/terraform
+if [[ -n "$(git diff --name-only --cached | grep -E '\.(pb\.go|go)$')" ]]; then
+    echo "⚠️  Modified Go files detected. Make sure to run 'make generate' if needed."
+fi
+
+echo "✅ Pre-commit checks passed!"
