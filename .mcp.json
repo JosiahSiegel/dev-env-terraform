@@ -1,11 +1,18 @@
 {
   "mcpServers": {
+    "devcontainer-bridge": {
+      "command": "node",
+      "args": ["C:\\repos\\dev-env-terraform\\mcp-devcontainer-bridge\\index.js"],
+      "env": {
+        "CONTAINER_API": "http://localhost:3000"
+      }
+    },
     "terraform-helper": {
       "command": "node",
-      "args": ["/workspace/.devcontainer/mcp-servers/terraform-helper.js"],
+      "args": ["C:\\repos\\dev-env-terraform\\.devcontainer\\mcp-servers\\terraform-helper.js"],
       "env": {
-        "TERRAFORM_PATH": "/workspace/terraform",
-        "TERRAFORM_BIN": "/workspace/.artifacts/bin/terraform"
+        "TERRAFORM_PATH": "C:\\repos\\terraform",
+        "TERRAFORM_BIN": "C:\\repos\\terraform\\terraform.exe"
       }
     }
   }
