@@ -62,3 +62,29 @@ Optional services can be started with Docker Compose:
 - Azurite: `--profile azure-testing`
 - PostgreSQL/Consul: `--profile backend-testing`
 - MinIO: `--profile storage-testing`
+
+## MCP Integration
+
+This project includes two MCP (Model Context Protocol) servers that provide direct integration with the Terraform development environment:
+
+1. **DevContainer Bridge** - Connects to the Claude Agent running in the container
+2. **Terraform Helper** - Provides Terraform-specific assistance tools
+
+The MCP servers are configured in `.mcp.json`. 
+
+**Important**: If you're working in the terraform repository (C:\repos\terraform), the `.mcp.json` file needs to be in that directory. Run the setup script from dev-env-terraform to copy it automatically, or restart Claude Code after the setup completes.
+
+### Available MCP Tools
+
+Use these tools instead of manual commands:
+
+- `container_exec` - Execute commands in the container
+- `terraform_build` - Build Terraform with custom options
+- `terraform_test` - Run tests with specific parameters
+- `container_status` - Check environment status
+- `checkpoint_create` - Save development state
+- `checkpoint_restore` - Restore saved state
+- `terraform_status` - Check Terraform environment
+- `terraform_version` - Get version information
+- `go_version` - Check Go version
+- `docker_status` - Check Docker and container status
