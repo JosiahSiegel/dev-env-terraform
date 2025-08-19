@@ -2,7 +2,8 @@
 # Full Regression Test for Terraform DevContainer Environment
 # Run this to verify everything is working after changes
 
-set -e
+# Don't exit on error - we want to see all test results
+# set -e
 
 # Colors for output
 GREEN='\033[0;32m'
@@ -78,7 +79,16 @@ print_section "0. Pre-Container Initialization Tests"
 
 run_test "initializeCommand works" \
     "bash .devcontainer/scripts/init-host.sh 2>&1" \
-    "MCP servers ready\|WARNING: .mcp.json not found"
+    "MCP servers ready"
+
+# Get the container name dynamically
+CONTAINER_NAME=$(docker ps --format '{{.Names}}' | grep -E 'terraform-dev|devcontainer' | head -1)
+if [ -z "$CONTAINER_NAME" ]; then
+    echo -e "${RED}ERROR: No DevContainer found running${NC}"
+    echo "Please start the container first: docker compose -f .devcontainer/docker-compose.yml up -d"
+    exit 1
+fi
+echo "Found container: $CONTAINER_NAME"
 
 # 1. CONTAINER TESTS
 print_section "1. Container & Claude Agent Tests"
@@ -88,8 +98,8 @@ run_test "Docker daemon running" \
     ""
 
 run_test "DevContainer running" \
-    "docker ps --format '{{.Names}}'" \
-    "dev-env-terraform_devcontainer"
+    "docker ps --format '{{.Names}}' | grep -E 'terraform-dev|devcontainer'" \
+    "$CONTAINER_NAME"
 
 run_test "Claude Agent HTTP (port 3000)" \
     "curl -s http://localhost:3000/health" \
@@ -104,30 +114,30 @@ run_test "Claude Agent WebSocket (port 3002)" \
 print_section "2. Development Environment Tests"
 
 run_test "Go version 1.25" \
-    "docker exec dev-env-terraform_devcontainer-terraform-dev-1 go version 2>/dev/null" \
+    "docker exec $CONTAINER_NAME go version 2>/dev/null" \
     "go1.25"
 
 run_test "Terraform binary exists" \
-    "docker exec dev-env-terraform_devcontainer-terraform-dev-1 ls -la /workspace/terraform/terraform 2>/dev/null | grep -c terraform" \
-    "1"
+    "docker exec $CONTAINER_NAME ls //workspace/terraform/terraform 2>/dev/null" \
+    "terraform"
 
 run_test "Terraform runs" \
-    "docker exec dev-env-terraform_devcontainer-terraform-dev-1 bash -c 'cd /workspace/terraform && ./terraform version' 2>/dev/null" \
+    "docker exec $CONTAINER_NAME bash -c 'cd /workspace/terraform && ./terraform version' 2>/dev/null" \
     "Terraform v"
 
 run_test "Make fmtcheck works" \
-    "docker exec dev-env-terraform_devcontainer-terraform-dev-1 bash -c 'cd /workspace/terraform && timeout 5 make fmtcheck' 2>&1" \
+    "docker exec $CONTAINER_NAME bash -c 'cd /workspace/terraform && timeout 5 make fmtcheck' 2>&1" \
     "gofmtcheck"
 
 # 3. GIT CONFIGURATION
 print_section "3. Git Configuration Tests"
 
 run_test "Git origin remote" \
-    "docker exec dev-env-terraform_devcontainer-terraform-dev-1 bash -c 'cd /workspace/terraform && git remote get-url origin' 2>/dev/null" \
+    "docker exec $CONTAINER_NAME bash -c 'cd /workspace/terraform && git remote get-url origin' 2>/dev/null" \
     "terraform.git"
 
 run_test "Git upstream remote" \
-    "docker exec dev-env-terraform_devcontainer-terraform-dev-1 bash -c 'cd /workspace/terraform && git remote get-url upstream' 2>/dev/null" \
+    "docker exec $CONTAINER_NAME bash -c 'cd /workspace/terraform && git remote get-url upstream' 2>/dev/null" \
     "hashicorp/terraform"
 
 run_test "Terraform fork is clean" \
@@ -142,15 +152,15 @@ run_test ".claude/ is git-ignored" \
 print_section "4. Helper Scripts Tests"
 
 run_test "Helper directory exists" \
-    "docker exec dev-env-terraform_devcontainer-terraform-dev-1 ls -d /workspace/terraform-helpers 2>/dev/null" \
+    "docker exec $CONTAINER_NAME ls -d //workspace/terraform-helpers 2>/dev/null" \
     "terraform-helpers"
 
 run_test "prepare-pr.sh exists" \
-    "docker exec dev-env-terraform_devcontainer-terraform-dev-1 ls /workspace/terraform-helpers/prepare-pr.sh 2>/dev/null" \
+    "docker exec $CONTAINER_NAME ls //workspace/terraform-helpers/prepare-pr.sh 2>/dev/null" \
     "prepare-pr.sh"
 
 run_test "CONTRIBUTION_CHECKLIST exists" \
-    "docker exec dev-env-terraform_devcontainer-terraform-dev-1 ls /workspace/terraform-helpers/CONTRIBUTION_CHECKLIST.md 2>/dev/null" \
+    "docker exec $CONTAINER_NAME ls //workspace/terraform-helpers/CONTRIBUTION_CHECKLIST.md 2>/dev/null" \
     "CONTRIBUTION"
 
 run_test "No helpers in terraform fork" \
@@ -173,15 +183,15 @@ run_test "devcontainer-bridge exists" \
     "index.js"
 
 run_test "MCP servers configured" \
-    "grep -c 'terraform-helper' .mcp.json 2>/dev/null" \
-    "1"
+    "grep 'terraform-helper' /c/repos/dev-env-terraform/.mcp.json 2>/dev/null | wc -l" \
+    "2"
 
 # 6. FILE SYSTEM INTEGRITY
 print_section "6. File System Integrity Tests"
 
 run_test "Workspace mount correct" \
-    "docker exec dev-env-terraform_devcontainer-terraform-dev-1 ls -d /workspace/terraform 2>/dev/null" \
-    "/workspace/terraform"
+    "docker exec $CONTAINER_NAME ls -d //workspace/terraform 2>/dev/null" \
+    "workspace/terraform"
 
 run_test "No dev files in terraform fork" \
     "ls ../terraform 2>/dev/null | grep -c -E '.devcontainer|mcp-servers|setup-mcp'" \
@@ -214,11 +224,11 @@ run_test "Docs directory exists" \
 print_section "8. Testing Capability"
 
 run_test "Go test runs" \
-    "docker exec dev-env-terraform_devcontainer-terraform-dev-1 bash -c 'cd /workspace/terraform && go test ./version' 2>&1" \
-    "PASS"
+    "docker exec $CONTAINER_NAME bash -c 'cd //workspace/terraform && go test ./version 2>&1' 2>&1" \
+    "ok"
 
 run_test "Race detection works" \
-    "docker exec dev-env-terraform_devcontainer-terraform-dev-1 bash -c 'cd /workspace/terraform && go test -race ./version' 2>&1" \
+    "docker exec $CONTAINER_NAME bash -c 'cd //workspace/terraform && go test -race ./version' 2>&1" \
     "ok" \
     "false"  # Optional - race detection can be slow
 
