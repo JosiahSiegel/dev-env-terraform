@@ -73,6 +73,13 @@ print_section() {
     echo "───────────────────────────────────────────────────────────────"
 }
 
+# 0. PRE-CONTAINER TESTS (Test what VS Code runs)
+print_section "0. Pre-Container Initialization Tests"
+
+run_test "initializeCommand works" \
+    "bash .devcontainer/scripts/init-host.sh 2>&1" \
+    "MCP servers ready\|WARNING: .mcp.json not found"
+
 # 1. CONTAINER TESTS
 print_section "1. Container & Claude Agent Tests"
 

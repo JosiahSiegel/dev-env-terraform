@@ -8,9 +8,10 @@ set -o pipefail  # Exit on pipe failure
 
 # Check if we're in the right directory
 if [ ! -f ".mcp.json" ]; then
-    echo "ERROR: Not in dev-env-terraform directory - .mcp.json not found"
-    echo "Please run container commands from the dev-env-terraform directory"
-    exit 1
+    echo "WARNING: .mcp.json not found - MCP servers will not be configured"
+    echo "To enable MCP servers, open VS Code from the dev-env-terraform directory"
+    # Don't exit with error - allow container to start without MCP
+    exit 0
 fi
 
 # Check if Node.js is available

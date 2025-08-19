@@ -9,6 +9,24 @@ Before running regression tests, ensure:
 - You're in the correct directory (`C:\repos\dev-env-terraform` or `/workspace`)
 - Both repositories exist: `dev-env-terraform` and `terraform` (fork)
 
+## CRITICAL TESTING GAPS TO ADDRESS
+
+### Container Rebuild Testing
+**GAP IDENTIFIED**: The regression tests were not testing actual container rebuild process.
+- Must test `initializeCommand` execution with Windows cmd.exe
+- Must test that scripts work when called from VS Code's process
+- Must verify no syntax errors in cross-platform commands
+
+### Testing Container Rebuild
+```bash
+# Test initializeCommand as Windows VS Code would run it
+cd C:/repos/dev-env-terraform
+cmd.exe /c bash .devcontainer/scripts/init-host.sh
+
+# Expected: Should run without syntax errors
+# Common failure: "[ was unexpected at this time" means bash syntax in cmd.exe
+```
+
 ## Test Execution Order
 
 Tests should be executed in this specific order as some tests depend on others:
