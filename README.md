@@ -301,10 +301,10 @@ This DevContainer features **automatic Claude Code integration** with full conta
 
 ### 🚀 Simple Setup - Two Steps
 
-**1. Run the setup script once:**
+**1. Run the MCP bridge setup script once:**
 ```bash
 cd C:\repos\dev-env-terraform
-bash setup.sh
+bash scripts/setup-mcp-bridge.sh
 ```
 
 This single command works on all platforms (Windows Git Bash, macOS, Linux) and:

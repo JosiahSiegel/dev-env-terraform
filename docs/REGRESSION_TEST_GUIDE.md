@@ -243,7 +243,7 @@ ls -la C:/repos/terraform | grep -E "CLAUDE.md|MCP_|WORKFLOW"
 
 ## Quick Regression Test Script
 
-Save this as `run-regression-test.sh` in dev-env-terraform:
+Save this as `scripts/run-regression-test.sh` in dev-env-terraform:
 
 ```bash
 #!/bin/bash

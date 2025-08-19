@@ -35,7 +35,7 @@ git clone https://github.com/YourUsername/terraform.git C:/repos/terraform
 
 # Setup MCP servers for Claude Code
 cd C:/repos/dev-env-terraform
-bash setup.sh
+bash scripts/setup-mcp-bridge.sh
 
 # Start the DevContainer
 docker compose -f .devcontainer/docker-compose.yml up -d
