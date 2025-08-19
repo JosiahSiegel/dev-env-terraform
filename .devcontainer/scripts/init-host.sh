@@ -2,10 +2,15 @@
 # Host initialization script - runs on the host before container starts
 # Ensures MCP servers have their dependencies installed
 
+set -e  # Exit on any error
+set -u  # Exit on undefined variable
+set -o pipefail  # Exit on pipe failure
+
 # Check if we're in the right directory
 if [ ! -f ".mcp.json" ]; then
-    echo "Not in dev-env-terraform directory"
-    exit 0
+    echo "ERROR: Not in dev-env-terraform directory - .mcp.json not found"
+    echo "Please run container commands from the dev-env-terraform directory"
+    exit 1
 fi
 
 # Check if Node.js is available
@@ -18,13 +23,19 @@ fi
 # Check and install devcontainer-bridge dependencies if needed
 if [ -d "mcp-devcontainer-bridge" ] && [ ! -d "mcp-devcontainer-bridge/node_modules" ]; then
     echo "Installing devcontainer-bridge dependencies..."
-    (cd mcp-devcontainer-bridge && npm install --silent)
+    (cd mcp-devcontainer-bridge && npm install --silent) || {
+        echo "ERROR: Failed to install devcontainer-bridge dependencies"
+        exit 1
+    }
 fi
 
 # Check and install terraform-helper dependencies if needed
 if [ -d ".devcontainer/mcp-servers" ] && [ ! -d ".devcontainer/mcp-servers/node_modules" ]; then
     echo "Installing terraform-helper dependencies..."
-    (cd .devcontainer/mcp-servers && npm install --silent)
+    (cd .devcontainer/mcp-servers && npm install --silent) || {
+        echo "ERROR: Failed to install terraform-helper dependencies"
+        exit 1
+    }
 fi
 
 echo "MCP servers ready"

@@ -2,7 +2,12 @@
 # Universal MCP Setup Script for Terraform DevContainer
 # Works on Windows (Git Bash), macOS, and Linux
 
-set -e
+set -e  # Exit on any error
+set -u  # Exit on undefined variable
+set -o pipefail  # Exit on pipe failure
+
+# Error handler
+trap 'echo -e "\n${RED}ERROR: Script failed at line $LINENO${NC}" >&2; exit 1' ERR
 
 # Colors for output
 if [[ -t 1 ]]; then

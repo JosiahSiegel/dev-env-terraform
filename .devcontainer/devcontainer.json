@@ -143,7 +143,7 @@
 
   "remoteUser": "vscode",
   
-  "initializeCommand": "bash .devcontainer/scripts/init-host.sh 2>/dev/null || echo 'Initializing DevContainer...'",
+  "initializeCommand": "if [ -f .devcontainer/scripts/init-host.sh ]; then bash .devcontainer/scripts/init-host.sh; else echo 'Warning: init-host.sh not found - working directory might be incorrect'; exit 1; fi",
   "onCreateCommand": "git config --global --add safe.directory /workspace && git config --global --add safe.directory /workspace/terraform && git config --global --add safe.directory '*'",
   "postCreateCommand": "/workspace/.devcontainer/scripts/post-create.sh",
   "postStartCommand": "/workspace/.devcontainer/scripts/post-start.sh",
