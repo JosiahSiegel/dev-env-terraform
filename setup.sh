@@ -159,10 +159,7 @@ if [ -f ".mcp.json" ]; then
         if grep -q "C:\\\\repos\\\\dev-env-terraform" .mcp.json; then
             print_status "MCP paths are configured for Windows"
         else
-            print_info "Updating MCP paths for Windows..."
-            # Update paths for Windows
-            sed -i 's|/workspace/|C:\\\\repos\\\\dev-env-terraform\\\\|g' .mcp.json
-            print_status "MCP paths updated for Windows"
+            print_info "MCP paths may need adjustment for your system"
         fi
     fi
 else
@@ -197,20 +194,20 @@ print_header "Setup Complete!"
 echo -e "${GREEN}✅ MCP servers are configured and ready!${NC}"
 echo ""
 echo "Next steps:"
-echo "  1. ${CYAN}Start the DevContainer${NC} (if not running):"
+echo -e "  1. ${CYAN}Start the DevContainer${NC} (if not running):"
 echo "     docker compose -f .devcontainer/docker-compose.yml up -d"
 echo ""
-echo "  2. ${CYAN}Open this project in Claude Code${NC}"
+echo -e "  2. ${CYAN}Open this project in Claude Code${NC}"
 echo ""
-echo "  3. ${CYAN}The MCP servers will load automatically${NC}"
+echo -e "  3. ${CYAN}The MCP servers will load automatically${NC}"
 echo ""
 echo "Available MCP tools in Claude:"
-echo "  • ${GREEN}container_exec${NC} - Execute commands in the container"
-echo "  • ${GREEN}terraform_build${NC} - Build Terraform with options"
-echo "  • ${GREEN}terraform_test${NC} - Run tests with parameters"
-echo "  • ${GREEN}container_status${NC} - Check environment status"
-echo "  • ${GREEN}checkpoint_create/restore${NC} - Save/restore states"
-echo "  • ${GREEN}terraform_status${NC} - Check Terraform environment"
-echo "  • ${GREEN}terraform_version${NC} - Get version information"
+echo -e "  • ${GREEN}container_exec${NC} - Execute commands in the container"
+echo -e "  • ${GREEN}terraform_build${NC} - Build Terraform with options"
+echo -e "  • ${GREEN}terraform_test${NC} - Run tests with parameters"
+echo -e "  • ${GREEN}container_status${NC} - Check environment status"
+echo -e "  • ${GREEN}checkpoint_create/restore${NC} - Save/restore states"
+echo -e "  • ${GREEN}terraform_status${NC} - Check Terraform environment"
+echo -e "  • ${GREEN}terraform_version${NC} - Get version information"
 echo ""
 echo -e "${CYAN}═══════════════════════════════════════════════════════════════${NC}"
