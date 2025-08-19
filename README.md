@@ -2,6 +2,13 @@
 
 A fully configured development container for contributing to [Terraform Core](https://github.com/hashicorp/terraform), aligned with the official development workflow from the Terraform repository.
 
+## 📖 Documentation
+
+- **[docs/](docs/)** - All technical documentation
+- **[CLAUDE.md](CLAUDE.md)** - MCP integration for Claude Code users
+- **[docs/MCP_CAPABILITIES.md](docs/MCP_CAPABILITIES.md)** - Complete MCP tool reference
+- **[docs/DEVELOPMENT-WORKFLOW.md](docs/DEVELOPMENT-WORKFLOW.md)** - Official Terraform workflow
+
 ## ✅ Features
 
 - **Go 1.25** - Matches Terraform's latest `.go-version` requirement
@@ -25,24 +32,36 @@ A fully configured development container for contributing to [Terraform Core](ht
 1. **Clone this repository:**
    ```bash
    git clone https://github.com/JosiahSiegel/dev-env-terraform.git
+   cd dev-env-terraform
    ```
 
-2. **Clone your Terraform fork (if not already done):**
+2. **Setup MCP servers (for Claude Code users):**
+   ```bash
+   # Windows (PowerShell or Git Bash)
+   ./setup-mcp.ps1
+   # OR
+   bash setup-mcp.sh
+   
+   # Linux/Mac
+   ./setup-mcp.sh
+   ```
+   This installs dependencies for the project's MCP servers (one-time setup).
+
+3. **Clone your Terraform fork (if not already done):**
    ```bash
    git clone https://github.com/JosiahSiegel/terraform.git
    ```
 
-3. **Open in VS Code:**
+4. **Open in VS Code:**
    ```bash
-   cd dev-env-terraform
    code .
    ```
 
-4. **Start the Dev Container:**
+5. **Start the Dev Container:**
    - Press `F1` and select "Dev Containers: Reopen in Container"
    - Or click the green button in the bottom-left corner and select "Reopen in Container"
 
-5. **Wait for initialization:**
+6. **Wait for initialization:**
    - The container will build (first time takes ~10-15 minutes)
    - Post-create scripts will set up the environment
    - Terraform will be built automatically if source is available
@@ -282,30 +301,81 @@ To improve this development environment:
 
 This DevContainer features **automatic Claude Code integration** with full container control!
 
-### 🚀 Automatic Setup
+### 🚀 Automatic Project-Based Setup
 
-1. **Rebuild the container** - Everything starts automatically:
+**The MCP servers are configured in `.mcp.json` in this repository**, so they automatically load when you open this project in Claude Code. No global installation needed!
+
+1. **Start the container** - Everything runs automatically:
    ```bash
-   docker-compose -f .devcontainer/docker-compose.yml up -d --build
+   docker compose -f .devcontainer/docker-compose.yml up -d --build
    ```
+   - Claude Agent starts automatically on port 3000
+   - WebSocket runs on port 3002
+   - MCP servers load from `.mcp.json` when Claude Code opens this project
 
-2. **One-time host setup** - When you see the prompt, run:
-   ```powershell
-   # Windows (PowerShell)
-   powershell -ExecutionPolicy Bypass -File .\scripts\install-claude-bridge.ps1
-   
-   # Linux/Mac
-   bash ./scripts/install-claude-bridge.sh
-   ```
+2. **That's it!** - When you open this project in Claude Code, both MCP servers are available:
+   - `devcontainer-bridge` - Full container control
+   - `terraform-helper` - Terraform-specific tools
 
-3. **Restart Claude Code** - The bridge is now active!
+### 🔧 Optional: Global Installation
 
-### ✨ Available Tools
+If you want the bridge available globally (not just for this project):
+```powershell
+# Windows (PowerShell)
+powershell -ExecutionPolicy Bypass -File .\scripts\install-claude-bridge.ps1
 
-Once set up, Claude has these tools:
+# Linux/Mac
+bash ./scripts/install-claude-bridge.sh
+```
+
+### ✨ Available MCP Tools
+
+#### Primary Development Tools
 - `container_exec` - Execute any command in the container
-- `terraform_build` - Build Terraform with options
-- `terraform_test` - Run tests (quick, race, patterns)
+- `terraform_build` - Build Terraform with options (clean, debug)
+- `terraform_test` - Run tests with flexible parameters
+- `container_status` - Check environment and tool status
+- `checkpoint_create/restore` - Save and restore development states
+- `terraform_status` - Verify Terraform environment
+- `terraform_version` - Check Terraform version
+
+### 📖 Usage Examples with Claude
+
+When working with Claude in this environment, you can use natural language:
+
+#### Building Terraform
+```
+"Build Terraform from source"
+"Compile Terraform with debug symbols"
+"Clean and rebuild Terraform"
+```
+Claude will use the `terraform_build` tool automatically.
+
+#### Running Tests
+```
+"Run tests for the terraform package"
+"Test with race detection enabled"
+"Run only short tests"
+```
+Claude will use the `terraform_test` tool with appropriate parameters.
+
+#### Development Workflow
+```
+"Check if the environment is ready"
+"Save the current state before refactoring"
+"Run make generate then build"
+```
+Claude will use the appropriate MCP tools for each task.
+
+### 🎯 Key Benefits
+
+1. **Direct Control** - Claude can execute commands directly without manual intervention
+2. **Project-Specific** - MCP servers load automatically for this project
+3. **Intelligent Automation** - Claude chooses the right tool for each task
+4. **State Management** - Save and restore development checkpoints
+5. **Comprehensive Testing** - Run tests with various configurations
+
+For detailed MCP documentation, see [MCP_CAPABILITIES.md](MCP_CAPABILITIES.md)
 - `container_status` - Check environment status
 - `checkpoint_create` - Save development state
 - `checkpoint_restore` - Restore previous state

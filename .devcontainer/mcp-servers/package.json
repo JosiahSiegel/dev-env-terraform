@@ -1,0 +1,10 @@
+{
+  "name": "terraform-helper-mcp",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Terraform Helper MCP Server",
+  "main": "terraform-helper.js",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^0.6.0"
+  }
+}

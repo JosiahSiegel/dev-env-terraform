@@ -1,4 +1,5 @@
 name: Terraform Alignment Check
+# Daily check to ensure DevContainer Go version matches official Terraform requirements
 
 on:
   schedule:
@@ -18,6 +19,7 @@ permissions:
 
 jobs:
   check-terraform-version:
+    # Check if our Go version matches Terraform's .go-version file
     runs-on: ubuntu-latest
     
     steps:
@@ -27,7 +29,7 @@ jobs:
     - name: Get Terraform Go version
       id: terraform-go-version
       run: |
-        # Fetch the Go version from official Terraform repo
+        # Fetch the Go version from official Terraform repo's .go-version file
         GO_VERSION=$(curl -s https://raw.githubusercontent.com/hashicorp/terraform/main/.go-version)
         echo "version=$GO_VERSION" >> $GITHUB_OUTPUT
         echo "Terraform uses Go version: $GO_VERSION"
@@ -37,6 +39,7 @@ jobs:
       run: |
         # Extract Go version from our Dockerfile
         # Matches patterns like golang:1.25-bookworm or golang:1.25
+        # This ensures we stay aligned with Terraform's Go requirements
         OUR_VERSION=$(grep -oP 'FROM golang:\K[0-9.]+(?=-|$)' .devcontainer/Dockerfile | head -1)
         echo "version=$OUR_VERSION" >> $GITHUB_OUTPUT
         echo "Our DevContainer uses Go version: $OUR_VERSION"

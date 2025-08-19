@@ -13,6 +13,15 @@ flowchart LR
     E --> F[Submit PR]
 ```
 
+### With MCP Integration (Claude Code)
+Claude can execute this workflow directly using MCP tools:
+1. **`container_status`** - Verify environment setup
+2. **`terraform_build`** - Build Terraform
+3. **File operations** - Make code changes
+4. **`terraform_test`** - Run tests with options
+5. **`container_exec`** - Run PR checks
+6. **`container_exec`** - Git operations
+
 ## 1. Environment Setup ✅
 
 The DevContainer provides:
@@ -23,6 +32,11 @@ The DevContainer provides:
 - **Windows filesystem handling** - Automatic detection and workarounds
 
 ## 2. Building Terraform
+
+### With MCP Tools (Claude Code)
+When using Claude Code, use the MCP tools:
+- **`terraform_build`** - Build with options (clean, debug)
+- **`container_exec`** - Run make targets or custom builds
 
 ### Quick Commands (Preserve Working Directory)
 ```bash
@@ -76,6 +90,18 @@ tfproto              # Protocol buffers
 ```
 
 ### Testing (ALL REQUIRED)
+
+#### With MCP Tools (Claude Code)
+```
+Use terraform_test with parameters:
+- package: "./internal/terraform"
+- race: true (for PR requirements)
+- short: true (for quick tests)
+- verbose: true (for debugging)
+- acceptance: true (for TF_ACC tests)
+```
+
+#### Manual Commands
 ```bash
 # Quick test (2 minutes) - best for iteration
 tftest-quick

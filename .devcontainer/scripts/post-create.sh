@@ -326,9 +326,10 @@ if [ -f "/workspace/.devcontainer/claude-code-setup.sh" ]; then
     print_status "Claude Code integration configured"
 fi
 
-# Start Claude Agent and check MCP Bridge installation
+# Check MCP Bridge installation status
+# Note: Claude Agent now starts automatically via docker-compose on ports 3000 (HTTP) and 3002 (WebSocket)
 if [ -f "/workspace/.devcontainer/scripts/auto-install-bridge.sh" ]; then
-    print_info "Starting Claude Agent and checking MCP Bridge..."
+    print_info "Checking MCP Bridge installation..."
     # Don't try to chmod mounted files, just run with bash
     /bin/bash /workspace/.devcontainer/scripts/auto-install-bridge.sh
 fi

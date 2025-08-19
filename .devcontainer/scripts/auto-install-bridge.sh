@@ -1,20 +1,18 @@
 #!/bin/bash
-# Automatic MCP Bridge installer - runs inside container to set up host
+# Automatic MCP Bridge checker - runs inside container to check host setup
+# Note: Claude Agent starts automatically via docker-compose on ports 3000 (HTTP) and 3002 (WebSocket)
 
 set -e
 
 echo "🤖 Checking Claude MCP Bridge installation..."
 
-# First, ensure Claude Agent is running
-if command -v start-claude-agent &> /dev/null; then
-    if ! pgrep -f "node.*claude-agent" > /dev/null; then
-        echo "Starting Claude Agent..."
+# Check if Claude Agent is running (should be started automatically by docker-compose)
+if ! pgrep -f "node.*claude-agent" > /dev/null; then
+    echo "Claude Agent not detected. It should start automatically via docker-compose."
+    echo "Attempting manual start as fallback..."
+    if command -v start-claude-agent &> /dev/null; then
         start-claude-agent
-    fi
-else
-    # Fallback if start-claude-agent isn't available yet
-    if ! pgrep -f "node.*claude-agent" > /dev/null; then
-        echo "Starting Claude Agent (direct)..."
+    else
         mkdir -p /workspace/logs
         cd /opt/claude-agent && nohup node server.js > /workspace/logs/claude-agent.log 2>&1 &
         sleep 3
@@ -123,9 +121,11 @@ cat > /workspace/.devcontainer/CLAUDE_BRIDGE_INSTALL.md << 'EOF'
 
 The DevContainer is ready, but the Claude MCP Bridge needs to be installed on your host machine for full integration.
 
+**Note:** The Claude Agent now starts automatically on container startup (ports 3000 HTTP, 3002 WebSocket).
+
 ## Quick Install
 
-### Windows (PowerShell as Administrator):
+### Windows (PowerShell or Git Bash):
 ```powershell
 cd C:\repos\dev-env-terraform
 .\scripts\install-claude-bridge.ps1
@@ -152,6 +152,7 @@ Once installed, Claude Code will have these tools available:
 1. Restart Claude Code to load the new MCP server
 2. The tools will be automatically available
 3. You can verify with: "Use the container_status tool"
+4. The Claude Agent is already running automatically in the container
 
 ## Manual Installation
 

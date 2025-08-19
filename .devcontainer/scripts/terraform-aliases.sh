@@ -1,5 +1,7 @@
 #!/bin/bash
-# Terraform development aliases with proper fallbacks
+# Terraform development aliases and utilities for DevContainer environment
+# Provides convenient shortcuts for common Terraform development tasks
+# Automatically locates and uses the locally built Terraform binary
 
 # Function to ensure terraform binary exists
 ensure_terraform() {

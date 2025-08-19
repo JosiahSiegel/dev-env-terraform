@@ -1,5 +1,7 @@
 #!/bin/bash
-# Bash script to install Claude DevContainer Bridge on Linux/Mac host
+# Claude MCP DevContainer Bridge installer for Linux/Mac
+# Installs the MCP bridge to enable Claude Code to control the DevContainer
+# The bridge connects to the Claude Agent running on ports 3000 (HTTP) and 3002 (WebSocket)
 
 set -e
 

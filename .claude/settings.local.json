@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(tfbuild:*)",
+      "mcp__devcontainer-bridge__container_status",
+      "mcp__devcontainer-bridge__terraform_build"
+    ],
+    "deny": [],
+    "ask": []
+  },
+  "enableAllProjectMcpServers": true,
+  "enabledMcpjsonServers": [
+    "terraform-helper"
+  ]
+}

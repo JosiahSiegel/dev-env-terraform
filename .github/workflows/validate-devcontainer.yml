@@ -1,4 +1,5 @@
 name: Validate DevContainer
+# Validates that the DevContainer builds successfully and meets Terraform development requirements
 
 on:
   push:
@@ -20,6 +21,7 @@ env:
 
 jobs:
   build-container:
+    # Build and validate the DevContainer image
     runs-on: ubuntu-latest
     permissions:
       contents: read

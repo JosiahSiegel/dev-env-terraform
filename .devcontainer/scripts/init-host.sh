@@ -1,0 +1,30 @@
+#!/bin/bash
+# Host initialization script - runs on the host before container starts
+# Ensures MCP servers have their dependencies installed
+
+# Check if we're in the right directory
+if [ ! -f ".mcp.json" ]; then
+    echo "Not in dev-env-terraform directory"
+    exit 0
+fi
+
+# Check if Node.js is available
+if ! command -v node &> /dev/null; then
+    echo "Node.js not found on host - MCP servers will not be available"
+    echo "Install Node.js to enable Claude Code MCP integration"
+    exit 0
+fi
+
+# Check and install devcontainer-bridge dependencies if needed
+if [ -d "mcp-devcontainer-bridge" ] && [ ! -d "mcp-devcontainer-bridge/node_modules" ]; then
+    echo "Installing devcontainer-bridge dependencies..."
+    (cd mcp-devcontainer-bridge && npm install --silent)
+fi
+
+# Check and install terraform-helper dependencies if needed
+if [ -d ".devcontainer/mcp-servers" ] && [ ! -d ".devcontainer/mcp-servers/node_modules" ]; then
+    echo "Installing terraform-helper dependencies..."
+    (cd .devcontainer/mcp-servers && npm install --silent)
+fi
+
+echo "MCP servers ready"

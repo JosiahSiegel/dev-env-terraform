@@ -1,6 +1,8 @@
 #!/bin/bash
 # HashiCorp Terraform Contribution Workflow Setup
-# Ensures development environment meets all upstream contribution requirements
+# Configures the DevContainer environment to meet all HashiCorp contribution requirements
+# Sets up Git configuration, aliases, and helper scripts for PR submission
+# Aligns with official Terraform CONTRIBUTING.md and CONTRIBUTION_CHECKLIST.md
 
 set -e
 

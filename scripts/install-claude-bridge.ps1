@@ -3,14 +3,14 @@
 
 $ErrorActionPreference = "Stop"
 
-Write-Host "🤖 Installing Claude DevContainer Bridge..." -ForegroundColor Cyan
+Write-Host "Installing Claude DevContainer Bridge..." -ForegroundColor Cyan
 
 # Check if Node.js is installed
 try {
     $nodeVersion = node --version
-    Write-Host "✓ Node.js found: $nodeVersion" -ForegroundColor Green
+    Write-Host "Node.js found: $nodeVersion" -ForegroundColor Green
 } catch {
-    Write-Host "✗ Node.js not found. Please install Node.js first." -ForegroundColor Red
+    Write-Host "Node.js not found. Please install Node.js first." -ForegroundColor Red
     Write-Host "  Download from: https://nodejs.org/" -ForegroundColor Yellow
     exit 1
 }
@@ -39,31 +39,55 @@ Write-Host "Installing dependencies..." -ForegroundColor Yellow
 Push-Location $bridgeDir
 try {
     npm install --production
-    Write-Host "✓ Dependencies installed" -ForegroundColor Green
+    Write-Host "Dependencies installed" -ForegroundColor Green
 } finally {
     Pop-Location
 }
 
 # Update MCP configuration
 $configFile = "$mcpDir\claude_config.json"
-$config = @{}
 
+# Create configuration object
 if (Test-Path $configFile) {
     Write-Host "Updating existing MCP configuration..." -ForegroundColor Yellow
-    $config = Get-Content $configFile | ConvertFrom-Json
+    $configContent = Get-Content $configFile -Raw
+    $config = $configContent | ConvertFrom-Json
+    
+    # Ensure mcpServers exists
+    if (-not $config.mcpServers) {
+        $config | Add-Member -NotePropertyName "mcpServers" -NotePropertyValue ([PSCustomObject]@{})
+    }
+    
+    # Add or update the devcontainer-bridge entry
+    if ($config.mcpServers.PSObject.Properties["devcontainer-bridge"]) {
+        $config.mcpServers."devcontainer-bridge" = [PSCustomObject]@{
+            command = "node"
+            args = @("$bridgeDir\index.js")
+            env = [PSCustomObject]@{
+                CONTAINER_API = "http://localhost:3000"
+            }
+        }
+    } else {
+        $config.mcpServers | Add-Member -NotePropertyName "devcontainer-bridge" -NotePropertyValue ([PSCustomObject]@{
+            command = "node"
+            args = @("$bridgeDir\index.js")
+            env = [PSCustomObject]@{
+                CONTAINER_API = "http://localhost:3000"
+            }
+        })
+    }
 } else {
     Write-Host "Creating new MCP configuration..." -ForegroundColor Yellow
-    $config = @{
-        mcpServers = @{}
-    }
-}
-
-# Add or update devcontainer-bridge configuration
-$config.mcpServers["devcontainer-bridge"] = @{
-    command = "node"
-    args = @("$bridgeDir\index.js")
-    env = @{
-        CONTAINER_API = "http://localhost:3000"
+    $config = [PSCustomObject]@{
+        mcpServers = [PSCustomObject]@{
+            "devcontainer-bridge" = [PSCustomObject]@{
+                command = "node"
+                args = @("$bridgeDir\index.js")
+                env = [PSCustomObject]@{
+                    CONTAINER_API = "http://localhost:3000"
+                }
+            }
+        }
     }
 }
 
@@ -75,21 +99,24 @@ try {
         New-Item -ItemType Directory -Path (Split-Path $configFile) -Force | Out-Null
     }
     $jsonContent | Out-File -FilePath $configFile -Encoding UTF8 -Force
-    Write-Host "✓ MCP configuration updated at: $configFile" -ForegroundColor Green
+    Write-Host "MCP configuration updated at: $configFile" -ForegroundColor Green
 } catch {
-    Write-Host "✗ Failed to save configuration: $_" -ForegroundColor Red
+    Write-Host "Failed to save configuration: $_" -ForegroundColor Red
     Write-Host "  Please ensure you have write permissions to: $configFile" -ForegroundColor Yellow
     exit 1
 }
 
 # Verify installation
-Write-Host "`n📋 Installation Summary:" -ForegroundColor Cyan
+Write-Host ""
+Write-Host "Installation Summary:" -ForegroundColor Cyan
 Write-Host "  Bridge installed to: $bridgeDir" -ForegroundColor White
 Write-Host "  Configuration saved to: $configFile" -ForegroundColor White
 
-Write-Host "`n🚀 Next Steps:" -ForegroundColor Cyan
+Write-Host ""
+Write-Host "Next Steps:" -ForegroundColor Cyan
 Write-Host "  1. Start the DevContainer" -ForegroundColor White
 Write-Host "  2. Restart Claude Code" -ForegroundColor White
 Write-Host "  3. The 'devcontainer-bridge' MCP server will be available" -ForegroundColor White
 
-Write-Host "`n✅ Installation complete!" -ForegroundColor Green
+Write-Host ""
+Write-Host "Installation complete!" -ForegroundColor Green

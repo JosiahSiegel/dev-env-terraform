@@ -20,7 +20,7 @@
                 "panel": "shared",
                 "clear": true
             },
-            "detail": "Primary build task - compiles Terraform binary"
+            "detail": "Primary build task - compiles Terraform binary from source using Go 1.25"
         },
         {
             "label": "🚀 Quick Build",
@@ -35,7 +35,7 @@
                 "reveal": "silent",
                 "panel": "shared"
             },
-            "detail": "Fast build without caching"
+            "detail": "Fast build without caching - quick iteration during development"
         },
         {
             "label": "✅ Test",
@@ -56,7 +56,7 @@
                 "panel": "dedicated",
                 "clear": true
             },
-            "detail": "Run short tests only (fast)"
+            "detail": "Run short tests only (fast) - skips long-running acceptance tests"
         },
         {
             "label": "🧪 Test Package",
@@ -71,7 +71,7 @@
                 "reveal": "always",
                 "panel": "dedicated"
             },
-            "detail": "Test current package only"
+            "detail": "Test current package only - focuses on the package you're working in"
         },
         {
             "label": "⚡ Generate",
@@ -87,7 +87,7 @@
                 "focus": false,
                 "panel": "shared"
             },
-            "detail": "Optimized code generation (5-10x faster)"
+            "detail": "Optimized code generation using parallel processing - required before building"
         },
         {
             "label": "🔗 Protobuf",
@@ -101,7 +101,7 @@
                 "reveal": "always",
                 "panel": "shared"
             },
-            "detail": "Generate protocol buffer files"
+            "detail": "Generate protocol buffer files for gRPC communication"
         },
         {
             "label": "🔍 Check",
@@ -118,7 +118,7 @@
                 "panel": "shared",
                 "clear": true
             },
-            "detail": "Quick format and vet checks"
+            "detail": "Run all code quality checks required by Terraform contribution guidelines"
         },
         {
             "label": "🔧 Fix",
@@ -132,7 +132,7 @@
                 "reveal": "always",
                 "panel": "shared"
             },
-            "detail": "Auto-fix formatting and copyright"
+            "detail": "Auto-fix formatting and copyright headers per HashiCorp standards"
         },
         {
             "label": "📋 Copyright Check",
@@ -146,7 +146,7 @@
                 "reveal": "always",
                 "panel": "shared"
             },
-            "detail": "Check copyright headers"
+            "detail": "Check copyright headers match HashiCorp requirements"
         },
         {
             "label": "🎯 Race Tests",
@@ -161,7 +161,7 @@
                 "reveal": "always",
                 "panel": "dedicated"
             },
-            "detail": "Run race condition tests as required by CONTRIBUTION_CHECKLIST.md"
+            "detail": "Run race condition tests on core packages - required by CONTRIBUTION_CHECKLIST.md"
         },
         {
             "label": "🏗️ Full Build",
@@ -169,7 +169,7 @@
             "dependsOrder": "sequence",
             "group": "build",
             "problemMatcher": [],
-            "detail": "Generate code then build (complete workflow)"
+            "detail": "Complete build workflow: generate code then compile Terraform"
         },
         {
             "label": "📋 PR Ready",
@@ -181,7 +181,7 @@
                 "panel": "dedicated",
                 "clear": true
             },
-            "detail": "Run all checks for PR submission"
+            "detail": "Run all checks required before submitting a PR to HashiCorp"
         },
         {
             "label": "🆗 Terraform Official Workflow",
@@ -193,7 +193,7 @@
                 "panel": "dedicated",
                 "clear": true
             },
-            "detail": "Validate entire environment against official Terraform workflow"
+            "detail": "Validate DevContainer meets all official Terraform development requirements"
         },
         {
             "label": "🐛 Debug Build",
@@ -207,7 +207,7 @@
             "presentation": {
                 "reveal": "silent"
             },
-            "detail": "Build with debug symbols"
+            "detail": "Build Terraform with debug symbols for use with Delve debugger"
         },
         {
             "label": "🧪 Validate Workflow",
@@ -221,7 +221,7 @@
                 "clear": true,
                 "focus": true
             },
-            "detail": "Validate DevContainer alignment with official Terraform workflow"
+            "detail": "Run comprehensive validation of DevContainer setup against Terraform requirements"
         },
         {
             "label": "🧹 Clean",
@@ -235,7 +235,7 @@
                 "reveal": "always",
                 "panel": "shared"
             },
-            "detail": "Clean all caches and artifacts"
+            "detail": "Clean Go build cache and artifacts - useful when encountering build issues"
         },
         {
             "label": "📦 Dependencies",
@@ -249,7 +249,7 @@
                 "reveal": "always",
                 "panel": "shared"
             },
-            "detail": "Update Go module dependencies"
+            "detail": "Download and tidy Go module dependencies per go.mod requirements"
         },
         {
             "label": "📊 Git Status",
@@ -264,7 +264,7 @@
                 "clear": true
             },
             "problemMatcher": [],
-            "detail": "Show git changes"
+            "detail": "Show current git status and diff statistics for the Terraform repository"
         },
         {
             "label": "Init Test Directory",
@@ -279,7 +279,7 @@
                 "clear": false
             },
             "problemMatcher": [],
-            "detail": "Initialize terraform-test directory for debugging"
+            "detail": "Initialize test directory with Terraform configuration for debugging sessions"
         }
     ]
 }

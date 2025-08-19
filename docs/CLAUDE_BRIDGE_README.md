@@ -10,8 +10,9 @@ The setup is now **mostly automatic**:
 
 1. **Container Side** (Automatic)
    - Claude Agent starts automatically when container starts
-   - Runs on ports 3000 (HTTP) and 3001 (WebSocket)
+   - Runs on ports 3000 (HTTP) and 3002 (WebSocket - changed from 3001 to avoid conflicts)
    - Health checks ensure it's always running
+   - Logs available at `/workspace/logs/claude-agent.log`
 
 2. **Host Side** (One-time setup)
    - You'll be prompted to install the MCP bridge on first run
@@ -21,12 +22,13 @@ The setup is now **mostly automatic**:
 ## Components
 
 ### 1. Container Agent (`/opt/claude-agent`) - 🎆 AUTO-STARTS
-- **Automatically starts** when container starts
-- Runs on port 3000 (HTTP) and 3001 (WebSocket)
+- **Automatically starts** when container starts via docker-compose
+- Runs on port 3000 (HTTP) and 3002 (WebSocket)
 - Provides REST API for command execution and Terraform operations
 - Manages checkpoints and state tracking
 - Handles real-time output streaming
 - Health checks ensure it's always running
+- Built with Node.js 20.x and Express
 
 ### 2. MCP Bridge (`mcp-devcontainer-bridge`)
 - Runs on the host machine as an MCP server
