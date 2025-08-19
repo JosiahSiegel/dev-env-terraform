@@ -188,20 +188,6 @@ else
     print_error "terraform-helper test failed (this might be normal)"
 fi
 
-# Copy .mcp.json to terraform directory if it exists
-if [ -d "../terraform" ]; then
-    print_header "Configuring MCP for Terraform Repository"
-    cp .mcp.json ../terraform/.mcp.json 2>/dev/null && print_status "Copied .mcp.json to terraform directory"
-    
-    # Add to gitignore if not already there
-    if [ -f "../terraform/.gitignore" ]; then
-        if ! grep -q "^.mcp.json$" ../terraform/.gitignore 2>/dev/null; then
-            echo ".mcp.json" >> ../terraform/.gitignore
-            print_status "Added .mcp.json to terraform/.gitignore"
-        fi
-    fi
-fi
-
 # Summary
 print_header "Setup Complete!"
 
@@ -211,7 +197,9 @@ echo "Next steps:"
 echo -e "  1. ${CYAN}Start the DevContainer${NC} (if not running):"
 echo "     docker compose -f .devcontainer/docker-compose.yml up -d"
 echo ""
-echo -e "  2. ${CYAN}Restart Claude Code${NC} to load the MCP servers"
+echo -e "  2. ${CYAN}Open dev-env-terraform in Claude Code${NC}:"
+echo "     cd C:\\repos\\dev-env-terraform"
+echo "     claude ."
 echo ""
 echo -e "  3. ${CYAN}The MCP servers will load automatically${NC}"
 echo ""

@@ -70,9 +70,9 @@ This project includes two MCP (Model Context Protocol) servers that provide dire
 1. **DevContainer Bridge** - Connects to the Claude Agent running in the container
 2. **Terraform Helper** - Provides Terraform-specific assistance tools
 
-The MCP servers are configured in `.mcp.json`. 
+The MCP servers are configured in `.mcp.json` in this repository. 
 
-**Important**: If you're working in the terraform repository (C:\repos\terraform), the `.mcp.json` file needs to be in that directory. Run the setup script from dev-env-terraform to copy it automatically, or restart Claude Code after the setup completes.
+**Important**: Claude Code must be opened from the `C:\repos\dev-env-terraform` directory for the MCP servers to load. The terraform repository at `C:\repos\terraform` is kept clean for PR submissions to the official Terraform repository.
 
 ### Available MCP Tools
 

@@ -296,10 +296,11 @@ To improve this development environment:
 
 This DevContainer features **automatic Claude Code integration** with full container control!
 
-### 🚀 Simple Setup - One Command
+### 🚀 Simple Setup - Two Steps
 
-**Just run the setup script once:**
+**1. Run the setup script once:**
 ```bash
+cd C:\repos\dev-env-terraform
 bash setup.sh
 ```
 
@@ -309,12 +310,19 @@ This single command works on all platforms (Windows Git Bash, macOS, Linux) and:
 - ✅ Tests the MCP servers
 - ✅ Shows you exactly what tools are available
 
+**2. Open dev-env-terraform in Claude Code:**
+```bash
+cd C:\repos\dev-env-terraform
+claude .
+```
+
 ### 🎯 How It Works
 
 1. **Project-based configuration** - MCP servers are defined in `.mcp.json`
-2. **Automatic loading** - When you open this project in Claude Code, servers load automatically
+2. **Automatic loading** - When you open dev-env-terraform in Claude Code, servers load automatically
 3. **Container integration** - Claude Agent runs in the container on port 3000
 4. **Direct control** - Claude can execute commands without manual intervention
+5. **Clean terraform repo** - The terraform fork at `C:\repos\terraform` stays clean for PR submissions
 
 ### ✨ Available MCP Tools
 
