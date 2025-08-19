@@ -25,6 +25,7 @@ A fully configured development container for contributing to [Terraform Core](ht
 - Docker Desktop or Docker Engine
 - Visual Studio Code with Dev Containers extension
 - Git
+- Node.js (for Claude Code MCP integration)
 - At least 8GB RAM and 4 CPU cores allocated to Docker
 
 ## Quick Start
@@ -35,17 +36,11 @@ A fully configured development container for contributing to [Terraform Core](ht
    cd dev-env-terraform
    ```
 
-2. **Setup MCP servers (for Claude Code users):**
+2. **Setup for Claude Code (one command for all platforms):**
    ```bash
-   # Windows (PowerShell or Git Bash)
-   ./setup-mcp.ps1
-   # OR
-   bash setup-mcp.sh
-   
-   # Linux/Mac
-   ./setup-mcp.sh
+   bash setup.sh
    ```
-   This installs dependencies for the project's MCP servers (one-time setup).
+   This works on Windows (Git Bash), macOS, and Linux. It installs MCP server dependencies and verifies everything is ready.
 
 3. **Clone your Terraform fork (if not already done):**
    ```bash
@@ -301,32 +296,25 @@ To improve this development environment:
 
 This DevContainer features **automatic Claude Code integration** with full container control!
 
-### 🚀 Automatic Project-Based Setup
+### 🚀 Simple Setup - One Command
 
-**The MCP servers are configured in `.mcp.json` in this repository**, so they automatically load when you open this project in Claude Code. No global installation needed!
-
-1. **Start the container** - Everything runs automatically:
-   ```bash
-   docker compose -f .devcontainer/docker-compose.yml up -d --build
-   ```
-   - Claude Agent starts automatically on port 3000
-   - WebSocket runs on port 3002
-   - MCP servers load from `.mcp.json` when Claude Code opens this project
-
-2. **That's it!** - When you open this project in Claude Code, both MCP servers are available:
-   - `devcontainer-bridge` - Full container control
-   - `terraform-helper` - Terraform-specific tools
-
-### 🔧 Optional: Global Installation
-
-If you want the bridge available globally (not just for this project):
-```powershell
-# Windows (PowerShell)
-powershell -ExecutionPolicy Bypass -File .\scripts\install-claude-bridge.ps1
-
-# Linux/Mac
-bash ./scripts/install-claude-bridge.sh
+**Just run the setup script once:**
+```bash
+bash setup.sh
 ```
+
+This single command works on all platforms (Windows Git Bash, macOS, Linux) and:
+- ✅ Installs MCP server dependencies
+- ✅ Verifies your environment
+- ✅ Tests the MCP servers
+- ✅ Shows you exactly what tools are available
+
+### 🎯 How It Works
+
+1. **Project-based configuration** - MCP servers are defined in `.mcp.json`
+2. **Automatic loading** - When you open this project in Claude Code, servers load automatically
+3. **Container integration** - Claude Agent runs in the container on port 3000
+4. **Direct control** - Claude can execute commands without manual intervention
 
 ### ✨ Available MCP Tools
 
