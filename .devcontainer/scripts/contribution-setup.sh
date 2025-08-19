@@ -72,7 +72,9 @@ install_changie() {
 setup_precommit_hooks() {
     print_info "Setting up pre-commit hooks..."
     
-    cat > /workspace/terraform/.git/hooks/pre-commit << 'EOF'
+    # Create pre-commit hook in dev environment, not in terraform fork
+    mkdir -p /workspace/terraform-helpers
+    cat > /workspace/terraform-helpers/pre-commit << 'EOF'
 #!/bin/bash
 # Pre-commit hook for Terraform contribution requirements
 
@@ -109,15 +111,16 @@ fi
 echo "✅ Pre-commit checks passed!"
 EOF
     
-    chmod +x /workspace/terraform/.git/hooks/pre-commit
-    print_status "Pre-commit hooks installed"
+    chmod +x /workspace/terraform-helpers/pre-commit
+    print_status "Pre-commit hook created in /workspace/terraform-helpers/"
+    print_info "To use: cp /workspace/terraform-helpers/pre-commit /workspace/terraform/.git/hooks/"
 }
 
 # Create PR preparation script
 create_pr_workflow() {
     print_info "Creating PR preparation workflow..."
     
-    cat > /workspace/terraform/prepare-pr.sh << 'EOF'
+    cat > /workspace/terraform-helpers/prepare-pr.sh << 'EOF'
 #!/bin/bash
 # Prepare a pull request for HashiCorp Terraform
 
@@ -203,15 +206,15 @@ echo "4. Reference any related issues"
 echo "5. Wait for CLA bot and sign if needed"
 EOF
     
-    chmod +x /workspace/terraform/prepare-pr.sh
-    print_status "PR preparation workflow created"
+    chmod +x /workspace/terraform-helpers/prepare-pr.sh
+    print_status "PR preparation script created in /workspace/terraform-helpers/"
 }
 
 # Create contribution checklist
 create_contribution_checklist() {
     print_info "Creating contribution checklist..."
     
-    cat > /workspace/terraform/CONTRIBUTION_CHECKLIST.md << 'EOF'
+    cat > /workspace/terraform-helpers/CONTRIBUTION_CHECKLIST.md << 'EOF'
 # Terraform Contribution Checklist
 
 ## Before Starting Work
@@ -324,7 +327,7 @@ EOF
 create_pr_template_helper() {
     print_info "Creating PR template helper..."
     
-    cat > /workspace/terraform/.github/pull_request_template_helper.md << 'EOF'
+    cat > /workspace/terraform-helpers/pull_request_template_helper.md << 'EOF'
 # PR Template Guide for Terraform
 
 ## Title Format
@@ -390,15 +393,20 @@ main() {
     
     print_status "Contribution workflow setup complete!"
     echo ""
+    echo "📋 Helper files created in /workspace/terraform-helpers/:"
+    echo "  • prepare-pr.sh - Automated PR preparation script"
+    echo "  • CONTRIBUTION_CHECKLIST.md - Contribution guidelines"
+    echo "  • pre-commit - Git pre-commit hook (optional)"
+    echo "  • pull_request_template_helper.md - PR template guide"
+    echo ""
     echo "📋 Quick Start:"
     echo "  1. Create issue on GitHub first (discuss changes)"
     echo "  2. Create feature branch: git checkout -b feature/your-feature"
     echo "  3. Make changes and test locally"
-    echo "  4. Run: pr-prepare (automated PR preparation)"
+    echo "  4. Run: /workspace/terraform-helpers/prepare-pr.sh"
     echo "  5. Push and create PR on GitHub"
     echo ""
-    echo "Run 'contribution-help' for all commands"
-    echo "Check CONTRIBUTION_CHECKLIST.md for full guidelines"
+    echo "Note: Helper files are kept separate from terraform fork to keep it clean for PRs"
 }
 
 main "$@"

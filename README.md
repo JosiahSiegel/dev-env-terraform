@@ -2,8 +2,11 @@
 
 A fully configured development container for contributing to [Terraform Core](https://github.com/hashicorp/terraform), aligned with the official development workflow from the Terraform repository.
 
+> **⚠️ CRITICAL**: Read [TERRAFORM_FORK_WORKFLOW.md](TERRAFORM_FORK_WORKFLOW.md) first! Your terraform fork at `C:\repos\terraform` must stay clean for PRs. All development tools stay in this repository.
+
 ## 📖 Documentation
 
+- **[TERRAFORM_FORK_WORKFLOW.md](TERRAFORM_FORK_WORKFLOW.md)** - ⚠️ **READ FIRST** - Fork workflow and separation
 - **[docs/](docs/)** - All technical documentation
 - **[CLAUDE.md](CLAUDE.md)** - MCP integration for Claude Code users
 - **[docs/MCP_CAPABILITIES.md](docs/MCP_CAPABILITIES.md)** - Complete MCP tool reference
