@@ -13,6 +13,7 @@ Welcome to the Terraform DevContainer documentation! This directory contains all
 
 ### Development Workflow
 - **[DEVELOPMENT-WORKFLOW.md](DEVELOPMENT-WORKFLOW.md)** - Official Terraform development workflow
+- **[REGRESSION_TEST_GUIDE.md](REGRESSION_TEST_GUIDE.md)** - Full regression testing guide for AI agents
 - **[WORKFLOW-TEST-RESULTS.md](WORKFLOW-TEST-RESULTS.md)** - Test results and validation
 - **[CHANGES.md](CHANGES.md)** - Recent changes and updates
 
@@ -70,6 +71,7 @@ When updating documentation:
 | MCP Tools | [MCP_CAPABILITIES.md](MCP_CAPABILITIES.md) |
 | Claude Usage | [CLAUDE.md](../CLAUDE.md) |
 | Development Flow | [DEVELOPMENT-WORKFLOW.md](DEVELOPMENT-WORKFLOW.md) |
+| Regression Testing | [REGRESSION_TEST_GUIDE.md](REGRESSION_TEST_GUIDE.md) |
 | Setup Instructions | [README.md](../README.md) |
 | Bridge Configuration | [CLAUDE_BRIDGE_README.md](CLAUDE_BRIDGE_README.md) |
 | Test Results | [WORKFLOW-TEST-RESULTS.md](WORKFLOW-TEST-RESULTS.md) |
